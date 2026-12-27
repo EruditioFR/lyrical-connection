@@ -1,4 +1,5 @@
 
+import { workCategoryLabel, masteryLabel } from '@/constants/repertoire';
 import React, { useState } from 'react';
 import { Plus, Search, Filter, Music, Edit } from 'lucide-react';
 import { Button } from '@/components/ui/button';
@@ -13,9 +14,11 @@ import RepertoireAddForm from './repertoire/RepertoireAddForm';
 
 interface RepertoireManagerProps {
   artistProfileId: string;
+  /** Consultation par un visiteur : ni ajout, ni titre « Mon répertoire » */
+  readOnly?: boolean;
 }
 
-export const RepertoireManager: React.FC<RepertoireManagerProps> = ({ artistProfileId }) => {
+export const RepertoireManager: React.FC<RepertoireManagerProps> = ({ artistProfileId, readOnly = false }) => {
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedCategory, setSelectedCategory] = useState<string>('all');
   const [selectedComposer, setSelectedComposer] = useState<string>('all');
@@ -67,15 +70,15 @@ export const RepertoireManager: React.FC<RepertoireManagerProps> = ({ artistProf
 
   return (
     <div className="space-y-6">
-      {/* Header with actions */}
-      <div className="flex flex-col sm:flex-row gap-4 items-start sm:items-center justify-between">
+      {/* Header with actions (masqué en consultation : la page porte déjà le titre) */}
+      <div className={`flex flex-col sm:flex-row gap-4 items-start sm:items-center justify-between ${readOnly ? "hidden" : ""}`}>
         <div className="flex items-center gap-2">
           <Music className="h-5 w-5 text-primary" />
-          <h3 className="text-lg font-semibold">Mon Répertoire</h3>
+          <h3 className="text-lg font-semibold">{readOnly ? 'Répertoire' : 'Mon répertoire'}</h3>
           <Badge variant="secondary">{repertoire.length} œuvres</Badge>
         </div>
         
-        <Dialog open={showAddForm} onOpenChange={setShowAddForm}>
+        {!readOnly && <Dialog open={showAddForm} onOpenChange={setShowAddForm}>
           <DialogTrigger asChild>
             <Button className="flex items-center gap-2">
               <Plus className="h-4 w-4" />
@@ -93,11 +96,11 @@ export const RepertoireManager: React.FC<RepertoireManagerProps> = ({ artistProf
               onClose={handleCloseForm}
             />
           </DialogContent>
-        </Dialog>
+        </Dialog>}
       </div>
 
-      {/* Filters */}
-      <div className="space-y-4">
+      {/* Filters : inutiles en consultation pour un répertoire court */}
+      <div className={`space-y-4 ${readOnly && repertoire.length <= 8 ? "hidden" : ""}`}>
         <div className="relative">
           <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-muted-foreground" />
           <Input
@@ -125,7 +128,7 @@ export const RepertoireManager: React.FC<RepertoireManagerProps> = ({ artistProf
                 <SelectItem value="all">-</SelectItem>
                 {categories.map((category: string) => (
                   <SelectItem key={category} value={category}>
-                    {category}
+                    {workCategoryLabel(category)}
                   </SelectItem>
                 ))}
               </SelectContent>
@@ -230,17 +233,17 @@ export const RepertoireManager: React.FC<RepertoireManagerProps> = ({ artistProf
               {(searchQuery || selectedCategory !== 'all' || selectedComposer !== 'all' || 
                 selectedRole !== 'all' || selectedYear !== 'all' || selectedVenue !== 'all')
                 ? 'Aucune œuvre trouvée' 
-                : 'Votre répertoire est vide'
+                : readOnly ? 'Aucune œuvre pour le moment' : 'Votre répertoire est vide'
               }
             </h3>
             <p className="text-muted-foreground mb-4">
               {(searchQuery || selectedCategory !== 'all' || selectedComposer !== 'all' || 
                 selectedRole !== 'all' || selectedYear !== 'all' || selectedVenue !== 'all')
                 ? 'Essayez de modifier vos critères de recherche'
-                : 'Commencez par ajouter vos premières œuvres'
+                : readOnly ? 'Aucune œuvre renseignée pour le moment.' : 'Commencez par ajouter vos premières œuvres'
               }
             </p>
-            {!(searchQuery || selectedCategory !== 'all' || selectedComposer !== 'all' || 
+            {!readOnly && !(searchQuery || selectedCategory !== 'all' || selectedComposer !== 'all' || 
                selectedRole !== 'all' || selectedYear !== 'all' || selectedVenue !== 'all') && (
               <Button onClick={() => setShowAddForm(true)} className="mt-2">
                 <Plus className="h-4 w-4 mr-2" />
@@ -272,11 +275,11 @@ export const RepertoireManager: React.FC<RepertoireManagerProps> = ({ artistProf
               <div className="flex items-start gap-2 sm:justify-end">
                 {item.lyrical_works?.category && (
                   <Badge variant="outline" className="text-xs font-normal">
-                    {item.lyrical_works.category}
+                    {workCategoryLabel(item.lyrical_works.category)}
                   </Badge>
                 )}
                 <Badge variant="outline" className="text-xs font-normal">
-                  {item.mastery_level}
+                  {masteryLabel(item.mastery_level)}
                 </Badge>
               </div>
             </li>

@@ -1,4 +1,5 @@
 
+import { PROFESSIONAL_ROLE_LABELS } from '@/constants/professionalRoles';
 import React, { useState } from 'react';
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
@@ -311,13 +312,9 @@ const CreateFreeAccountDialog = ({ open, onOpenChange, defaultAccountType }: Cre
                     <SelectValue placeholder="Sélectionner un rôle" />
                   </SelectTrigger>
                   <SelectContent>
-                    <SelectItem value="director">Directeur artistique</SelectItem>
-                    <SelectItem value="agent">Agent</SelectItem>
-                    <SelectItem value="casting_director">Directeur de casting</SelectItem>
-                    <SelectItem value="producer">Producteur</SelectItem>
-                    <SelectItem value="theater_manager">Directeur de théâtre</SelectItem>
-                    <SelectItem value="festival_organizer">Organisateur de festival</SelectItem>
-                    <SelectItem value="other">Autre</SelectItem>
+                    {Object.entries(PROFESSIONAL_ROLE_LABELS).map(([value, label]) => (
+                      <SelectItem key={value} value={value}>{label}</SelectItem>
+                    ))}
                   </SelectContent>
                 </Select>
               </div>

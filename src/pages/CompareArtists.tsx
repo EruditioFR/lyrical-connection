@@ -1,3 +1,4 @@
+import { MASTERY_LABELS } from '@/constants/repertoire';
 import React from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
@@ -22,12 +23,6 @@ const EVALUATION_CRITERIA = [
   ['pitch_accuracy', 'Justesse'],
 ] as const;
 
-const MASTERY_LABELS: Record<string, string> = {
-  beginner: 'découverte',
-  intermediate: 'en travail',
-  advanced: 'maîtrisé',
-  expert: 'chanté en scène',
-};
 
 /** Comparaison côte à côte de 2 à 4 artistes : profil, répertoire, enregistrements, évaluations et notes */
 const CompareArtists = () => {

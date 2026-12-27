@@ -470,6 +470,24 @@ export type Database = {
         }
         Relationships: []
       }
+      artist_follows: {
+        Row: {
+          created_at: string
+          followed_artist_id: string
+          follower_artist_id: string
+        }
+        Insert: {
+          created_at?: string
+          followed_artist_id: string
+          follower_artist_id: string
+        }
+        Update: {
+          created_at?: string
+          followed_artist_id?: string
+          follower_artist_id?: string
+        }
+        Relationships: []
+      }
       artist_photos: {
         Row: {
           artist_profile_id: string
@@ -534,6 +552,7 @@ export type Database = {
           premium_subscription_end: string | null
           profile_image_url: string | null
           project_description: string | null
+          public_slug: string | null
           public_visibility_premium: boolean | null
           repertoire: string[] | null
           social_links: Json | null
@@ -564,6 +583,7 @@ export type Database = {
           premium_subscription_end?: string | null
           profile_image_url?: string | null
           project_description?: string | null
+          public_slug?: string | null
           public_visibility_premium?: boolean | null
           repertoire?: string[] | null
           social_links?: Json | null
@@ -593,6 +613,7 @@ export type Database = {
           premium_subscription_end?: string | null
           profile_image_url?: string | null
           project_description?: string | null
+          public_slug?: string | null
           public_visibility_premium?: boolean | null
           repertoire?: string[] | null
           social_links?: Json | null
@@ -3283,6 +3304,9 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      can_i_message: { Args: { p_recipient: string }; Returns: boolean }
+      is_public_slug_available: { Args: { p_slug: string }; Returns: boolean }
+      resolve_public_artist_page: { Args: { p_slug: string }; Returns: string }
       artist_matches_casting_criteria: {
         Args: { artist_profile_id_param: string; casting_id_param: string }
         Returns: boolean
@@ -3374,6 +3398,9 @@ export type Database = {
         | "artistic_agent"
         | "producer"
         | "competition_director"
+        | "stage_director"
+        | "author"
+        | "composer"
       user_role: "admin" | "user"
       user_type: "artist" | "professional"
     }
@@ -3525,6 +3552,9 @@ export const Constants = {
         "artistic_agent",
         "producer",
         "competition_director",
+        "stage_director",
+        "author",
+        "composer",
       ],
       user_role: ["admin", "user"],
       user_type: ["artist", "professional"],

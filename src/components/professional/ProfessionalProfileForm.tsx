@@ -51,6 +51,18 @@ const professionalRoles: {
   value: 'competition_director',
   label: 'Directeur de concours / jury',
   icon: '🎤'
+}, {
+  value: 'stage_director',
+  label: 'Metteur en scène',
+  icon: '🎬'
+}, {
+  value: 'author',
+  label: 'Auteur / librettiste',
+  icon: '✒️'
+}, {
+  value: 'composer',
+  label: 'Compositeur',
+  icon: '🎹'
 }];
 
 const ProfessionalProfileForm = () => {

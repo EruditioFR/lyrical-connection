@@ -3,7 +3,8 @@ import React, { useState, useEffect } from 'react';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Button } from "@/components/ui/button";
-import { User, Phone, Music, Image as ImageIcon, Mic, Save, Crown, CalendarX } from 'lucide-react';
+import { User, Phone, Music, Image as ImageIcon, Mic, Save, Crown, CalendarX, Globe } from 'lucide-react';
+import PublicPageSettings from '@/components/public-page/PublicPageSettings';
 import { useArtistProfile } from '@/hooks/useArtistProfile';
 import ProfileBasicInfo from './ProfileBasicInfo';
 import ContactInfo from './ContactInfo';
@@ -120,32 +121,36 @@ const ArtistProfileForm = () => {
         </CardHeader>
         <CardContent>
           <Tabs defaultValue="profile" className="w-full">
-            <TabsList className="grid w-full grid-cols-7">
-              <TabsTrigger value="profile" className="flex items-center gap-2 body-text">
+            <TabsList className="grid w-full grid-cols-8">
+              <TabsTrigger aria-label="Profil" value="profile" className="flex items-center gap-2 body-text">
                 <User className="h-4 w-4" />
                 <span className="hidden sm:inline">Profil</span>
               </TabsTrigger>
-              <TabsTrigger value="contact" className="flex items-center gap-2 body-text">
+              <TabsTrigger aria-label="Contact" value="contact" className="flex items-center gap-2 body-text">
                 <Phone className="h-4 w-4" />
                 <span className="hidden sm:inline">Contact</span>
               </TabsTrigger>
-              <TabsTrigger value="repertoire" className="flex items-center gap-2 body-text" disabled={!profile}>
+              <TabsTrigger aria-label="Répertoire" value="repertoire" className="flex items-center gap-2 body-text" disabled={!profile}>
                 <Music className="h-4 w-4" />
                 <span className="hidden sm:inline">Répertoire</span>
               </TabsTrigger>
-              <TabsTrigger value="photos" className="flex items-center gap-2 body-text" disabled={!profile}>
+              <TabsTrigger aria-label="Photos" value="photos" className="flex items-center gap-2 body-text" disabled={!profile}>
                 <ImageIcon className="h-4 w-4" />
                 <span className="hidden sm:inline">Photos</span>
               </TabsTrigger>
-              <TabsTrigger value="audio" className="flex items-center gap-2 body-text" disabled={!profile}>
+              <TabsTrigger aria-label="Vos médias" value="audio" className="flex items-center gap-2 body-text" disabled={!profile}>
                 <Mic className="h-4 w-4" />
                 <span className="hidden sm:inline">Vos médias</span>
               </TabsTrigger>
-              <TabsTrigger value="agenda" className="flex items-center gap-2 body-text" disabled={!profile}>
+              <TabsTrigger aria-label="Agenda" value="agenda" className="flex items-center gap-2 body-text" disabled={!profile}>
                 <CalendarX className="h-4 w-4" />
                 <span className="hidden sm:inline">Agenda</span>
               </TabsTrigger>
-              <TabsTrigger value="premium" className="flex items-center gap-2 body-text" disabled={!profile}>
+              <TabsTrigger aria-label="Ma page" value="page" className="flex items-center gap-2 body-text" disabled={!profile}>
+                <Globe className="h-4 w-4" />
+                <span className="hidden sm:inline">Ma page</span>
+              </TabsTrigger>
+              <TabsTrigger aria-label="Premium" value="premium" className="flex items-center gap-2 body-text" disabled={!profile}>
                 <Crown className="h-4 w-4" />
                 <span className="hidden sm:inline">Premium</span>
               </TabsTrigger>
@@ -202,6 +207,10 @@ const ArtistProfileForm = () => {
                   <p className="secondary-text">Créez d'abord votre profil dans l'onglet "Profil" pour accéder à cette section.</p>
                 </div>
               )}
+            </TabsContent>
+
+            <TabsContent value="page" className="mt-6">
+              {profile && <PublicPageSettings profile={profile} />}
             </TabsContent>
 
             <TabsContent value="agenda" className="mt-6">
