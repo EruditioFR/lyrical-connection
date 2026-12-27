@@ -3304,6 +3304,14 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      get_artist_contacts: {
+        Args: { p_artist_ids: string[] }
+        Returns: { artist_profile_id: string; contact_email: string | null; phone: string | null }[]
+      }
+      get_professional_contacts: {
+        Args: { p_professional_ids: string[] }
+        Returns: { professional_profile_id: string; contact_email: string | null; phone: string | null }[]
+      }
       can_i_message: { Args: { p_recipient: string }; Returns: boolean }
       is_public_slug_available: { Args: { p_slug: string }; Returns: boolean }
       resolve_public_artist_page: { Args: { p_slug: string }; Returns: string }

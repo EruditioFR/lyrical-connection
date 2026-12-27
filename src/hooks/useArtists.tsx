@@ -1,5 +1,6 @@
 import { useQuery } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
+import { fetchArtistContacts, withContacts } from '@/lib/profileColumns';
 import type { RepertoireFilters } from '@/components/artists/RepertoireFilters';
 
 export interface Artist {
@@ -13,8 +14,8 @@ export interface Artist {
   is_active: boolean | null;
   experience_years: number | null;
   repertoire: string[] | null;
-  contact_email: string | null;
-  phone: string | null;
+  contact_email?: string | null;
+  phone?: string | null;
   website: string | null;
   nationality: string | null;
   public_visibility_premium?: boolean;
@@ -47,8 +48,6 @@ export const useArtists = (filters?: ArtistFilters) => {
           is_active,
           experience_years,
           repertoire,
-          contact_email,
-          phone,
           website,
           nationality,
           public_visibility_premium,
@@ -247,7 +246,10 @@ export const useArtists = (filters?: ArtistFilters) => {
         });
       }
       
-      return realArtists;
+      // Coordonnées : uniquement celles que la base autorise (ex. un professionnel pour les
+      // chanteurs qui ont postulé chez lui) ; jamais pour un visiteur
+      if (!filters?.isUserAuthenticated) return realArtists;
+      return withContacts(realArtists, await fetchArtistContacts(realArtists.map(a => a.id)));
     },
   });
 

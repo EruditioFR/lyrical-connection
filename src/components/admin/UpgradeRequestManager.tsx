@@ -34,6 +34,7 @@ import {
 } from 'lucide-react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
+import { fetchArtistContacts, fetchProfessionalContacts } from '@/lib/profileColumns';
 import { useToast } from '@/hooks/use-toast';
 import { useSubscription } from '@/hooks/useSubscription';
 
@@ -73,13 +74,16 @@ const UpgradeRequestManager = () => {
       // Nom et contact réels, lus sur le profil concerné
       const artistIds = data.filter(r => r.profile_type === 'artist').map(r => r.profile_id);
       const proIds = data.filter(r => r.profile_type !== 'artist').map(r => r.profile_id);
-      const [{ data: artists = [] }, { data: pros = [] }] = await Promise.all([
+      const [{ data: artists = [] }, { data: pros = [] }, artistContacts, proContacts] = await Promise.all([
         artistIds.length
-          ? supabase.from('artist_profiles').select('id, stage_name, contact_email').in('id', artistIds)
-          : Promise.resolve({ data: [] as { id: string; stage_name: string; contact_email: string | null }[] }),
+          ? supabase.from('artist_profiles').select('id, stage_name').in('id', artistIds)
+          : Promise.resolve({ data: [] as { id: string; stage_name: string }[] }),
         proIds.length
-          ? supabase.from('professional_profiles').select('id, company_name, contact_email').in('id', proIds)
-          : Promise.resolve({ data: [] as { id: string; company_name: string | null; contact_email: string | null }[] }),
+          ? supabase.from('professional_profiles').select('id, company_name').in('id', proIds)
+          : Promise.resolve({ data: [] as { id: string; company_name: string | null }[] }),
+        // Coordonnées : lues par les fonctions réservées (administrateur)
+        fetchArtistContacts(artistIds),
+        fetchProfessionalContacts(proIds),
       ]);
       const enrichedData = data.map(request => {
         const artist = artists?.find(a => a.id === request.profile_id);
@@ -88,7 +92,8 @@ const UpgradeRequestManager = () => {
           ...request,
           user_name: artist?.stage_name || pro?.company_name || 'Profil introuvable',
           profile_name: request.profile_type === 'artist' ? 'Profil artiste' : 'Profil professionnel',
-          contact_email: artist?.contact_email || pro?.contact_email || '',
+          contact_email: artistContacts.get(request.profile_id)?.contact_email
+            || proContacts.get(request.profile_id)?.contact_email || '',
         };
       });
 

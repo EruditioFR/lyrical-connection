@@ -138,7 +138,7 @@ const EditArtistProfileDialog = ({ account, onAccountUpdated }: EditArtistProfil
         .from('artist_profiles')
         .update(updateData)
         .eq('id', account.id)
-        .select();
+        .select('id');
 
       if (error) {
         console.error('Supabase error details:', {

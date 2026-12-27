@@ -41,6 +41,7 @@ import JuryEvaluationPanel from '@/components/jury/JuryEvaluationPanel';
 import ProfessionalArtistTools from '@/components/professional/ProfessionalArtistTools';
 import AvailabilityTab from '@/components/profile/AvailabilityTab';
 import { useArtistFollow } from '@/hooks/useArtistFollow';
+import { ARTIST_PROFILE_COLUMNS } from '@/lib/profileColumns';
 
 
 const ArtistProfile = () => {
@@ -103,7 +104,7 @@ const ArtistProfile = () => {
       
       const { data, error } = await supabase
         .from('artist_profiles')
-        .select('*')
+        .select(ARTIST_PROFILE_COLUMNS)
         .eq('id', id)
         .eq('is_active', true)
         .single();

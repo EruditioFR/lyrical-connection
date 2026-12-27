@@ -1,6 +1,7 @@
 import { useQuery } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import { useAuth } from './useAuth';
+import { ARTIST_PROFILE_COLUMNS, PROFESSIONAL_PROFILE_COLUMNS } from '@/lib/profileColumns';
 
 export type UserType = 'artist' | 'professional' | 'unknown';
 
@@ -24,7 +25,7 @@ export const useUserType = () => {
       // Check if user has an artist profile
       const { data: artistProfile } = await supabase
         .from('artist_profiles')
-        .select('*')
+        .select(ARTIST_PROFILE_COLUMNS)
         .eq('user_id', user.id)
         .maybeSingle();
 
@@ -40,7 +41,7 @@ export const useUserType = () => {
       // Check if user has a professional profile
       const { data: professionalProfile } = await supabase
         .from('professional_profiles')
-        .select('*')
+        .select(PROFESSIONAL_PROFILE_COLUMNS)
         .eq('user_id', user.id)
         .maybeSingle();
 

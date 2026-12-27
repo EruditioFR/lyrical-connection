@@ -2,6 +2,7 @@
 import { useState, useEffect } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
+import { PROFESSIONAL_PROFILE_COLUMNS, fetchProfessionalContacts, withContacts } from '@/lib/profileColumns';
 import { useAuth } from '@/hooks/useAuth';
 import { useToast } from '@/hooks/use-toast';
 import type { Tables, TablesInsert, TablesUpdate } from '@/integrations/supabase/types';
@@ -22,7 +23,7 @@ export const useProfessionalProfile = () => {
       
       const { data, error } = await supabase
         .from('professional_profiles')
-        .select('*')
+        .select(PROFESSIONAL_PROFILE_COLUMNS)
         .eq('user_id', user.id)
         .maybeSingle();
 
@@ -30,8 +31,11 @@ export const useProfessionalProfile = () => {
         console.error('Error fetching professional profile:', error);
         throw error;
       }
+      if (!data) return null;
 
-      return data;
+      // Ses propres coordonnées : lues à part, elles ne sont plus dans la table lisible par tous
+      const contacts = await fetchProfessionalContacts([data.id]);
+      return withContacts([data as unknown as ProfessionalProfile], contacts)[0];
     },
     enabled: !!user?.id,
   });
@@ -46,7 +50,7 @@ export const useProfessionalProfile = () => {
           ...profileData,
           user_id: user.id,
         })
-        .select()
+        .select(PROFESSIONAL_PROFILE_COLUMNS)
         .single();
 
       if (error) throw error;
@@ -77,7 +81,7 @@ export const useProfessionalProfile = () => {
         .from('professional_profiles')
         .update(updates)
         .eq('user_id', user.id)
-        .select()
+        .select(PROFESSIONAL_PROFILE_COLUMNS)
         .single();
 
       if (error) throw error;

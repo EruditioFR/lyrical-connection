@@ -4,6 +4,7 @@ import React from 'react';
 import { useParams, Navigate } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
+import { PROFESSIONAL_PROFILE_COLUMNS, fetchProfessionalContacts, withContacts } from '@/lib/profileColumns';
 import Layout from '@/components/layout/Layout';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
@@ -22,13 +23,14 @@ const ProfessionalDetail = () => {
       
       const { data, error } = await supabase
         .from('professional_profiles')
-        .select('*')
+        .select(PROFESSIONAL_PROFILE_COLUMNS)
         .eq('id', id)
         .eq('is_active', true)
         .single();
       
       if (error) throw error;
-      return data;
+      // Coordonnées réservées aux membres abonnés (vides sinon)
+      return withContacts([data], await fetchProfessionalContacts([data.id]))[0];
     },
     enabled: !!id,
   });

@@ -3,6 +3,7 @@ import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import { useAuth } from '@/hooks/useAuth';
 import { useToast } from '@/hooks/use-toast';
+import { ARTIST_PROFILE_COLUMNS, PROFESSIONAL_PROFILE_COLUMNS } from '@/lib/profileColumns';
 
 export const useNotificationSystem = () => {
   const { user } = useAuth();
@@ -90,13 +91,13 @@ export const useNotificationSystem = () => {
       // Récupérer les comptes gratuits inactifs
       const { data: inactiveArtists, error: artistError } = await supabase
         .from('artist_profiles')
-        .select('*')
+        .select(ARTIST_PROFILE_COLUMNS)
         .eq('is_free_account', true)
         .lt('updated_at', thirtyDaysAgo.toISOString());
 
       const { data: inactiveProfessionals, error: professionalError } = await supabase
         .from('professional_profiles')
-        .select('*')
+        .select(PROFESSIONAL_PROFILE_COLUMNS)
         .eq('is_free_account', true)
         .lt('updated_at', thirtyDaysAgo.toISOString());
 

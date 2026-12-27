@@ -6,5 +6,16 @@ cd "$(dirname "$0")/../.."
 DB=${TEST_DB:-lyrisphere_test}
 psql -q -v ON_ERROR_STOP=1 -c "DROP DATABASE IF EXISTS $DB" -c "CREATE DATABASE $DB"
 psql -q -v ON_ERROR_STOP=1 -d "$DB" -f supabase/tests/supabase_stub.sql
-psql -q -v ON_ERROR_STOP=1 -d "$DB" -1 -f supabase/migrations/20261227100000_artist_network_public_pages.sql 2>&1 | grep -v NOTICE || true
-psql -q -tA -F ' | ' -d "$DB" -f supabase/tests/artist_network_public_pages.test.sql 2>&1 | grep -v '^t$' | grep -v '^$'
+for m in 20261227100000_artist_network_public_pages 20261228100000_protect_contact_details; do
+  psql -q -v ON_ERROR_STOP=1 -d "$DB" -1 -f "supabase/migrations/$m.sql" 2>&1 | grep -v NOTICE || true
+done
+for t in artist_network_public_pages protect_contact_details; do
+  echo "== $t"
+  psql -q -tA -F ' | ' -d "$DB" -f "supabase/tests/$t.test.sql" 2>&1 | grep -v '^t$' | grep -v '^$'
+  # chaque fichier de test repart d'une base propre
+  psql -q -v ON_ERROR_STOP=1 -c "DROP DATABASE IF EXISTS $DB" -c "CREATE DATABASE $DB"
+  psql -q -v ON_ERROR_STOP=1 -d "$DB" -f supabase/tests/supabase_stub.sql
+  for m in 20261227100000_artist_network_public_pages 20261228100000_protect_contact_details; do
+    psql -q -v ON_ERROR_STOP=1 -d "$DB" -1 -f "supabase/migrations/$m.sql" 2>&1 | grep -v NOTICE || true
+  done
+done

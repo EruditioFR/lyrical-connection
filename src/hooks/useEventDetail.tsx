@@ -1,6 +1,7 @@
 
 import { useQuery } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
+import { PROFESSIONAL_PROFILE_COLUMNS, fetchProfessionalContacts, withContacts } from '@/lib/profileColumns';
 import { EventWithRules } from '@/types/event';
 
 export const useEventDetail = (id: string | undefined) => {
@@ -37,7 +38,7 @@ export const useEventDetail = (id: string | undefined) => {
       // Then get the professional profile separately
       const { data: professionalProfile, error: profileError } = await supabase
         .from('professional_profiles')
-        .select('*')
+        .select(PROFESSIONAL_PROFILE_COLUMNS)
         .eq('id', eventData.professional_profile_id)
         .maybeSingle();
 
@@ -48,7 +49,10 @@ export const useEventDetail = (id: string | undefined) => {
 
       const result: EventWithRules = {
         ...eventData,
+        // Coordonnées de l'organisateur : réservées aux membres abonnés (vides sinon)
         professional_profile: professionalProfile
+          ? withContacts([professionalProfile], await fetchProfessionalContacts([professionalProfile.id]))[0]
+          : professionalProfile
       };
 
       console.log('✅ Event data retrieved:', result);

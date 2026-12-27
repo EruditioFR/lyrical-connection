@@ -1,5 +1,6 @@
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
+import { fetchArtistContacts, withContacts } from '@/lib/profileColumns';
 import { useAuth } from './useAuth';
 import { useToast } from './use-toast';
 import { useNotificationSystem } from './useNotificationSystem';
@@ -423,15 +424,17 @@ export const useEventApplications = (eventId?: string) => {
 
       // Get artist profiles for these applications
       const artistProfileIds = applications.map(app => app.artist_profile_id);
-      const { data: profiles, error: profilesError } = await supabase
+      const { data: rawProfiles, error: profilesError } = await supabase
         .from('artist_profiles')
-        .select('id, stage_name, voice_type, bio, location, profile_image_url, experience_years, gender, nationality, birth_date, contact_email, phone')
+        .select('id, stage_name, voice_type, bio, location, profile_image_url, experience_years, gender, nationality, birth_date')
         .in('id', artistProfileIds);
 
       if (profilesError) {
         console.error('Error fetching artist profiles:', profilesError);
         throw profilesError;
       }
+      // Coordonnées des candidats : accordées par la base à l'organisateur de l'événement
+      const profiles = withContacts(rawProfiles ?? [], await fetchArtistContacts(artistProfileIds));
 
       // Get profile photos for these artist profiles
       const { data: profilePhotos, error: photosError } = await supabase

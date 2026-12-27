@@ -102,8 +102,8 @@ export const useAllVerificationRequests = () => {
         .from('verification_requests')
         .select(`
           *,
-          user_profiles:artist_profiles!verification_requests_profile_id_fkey(stage_name, contact_email),
-          professional_profiles!verification_requests_profile_id_fkey(company_name, contact_email)
+          user_profiles:artist_profiles!verification_requests_profile_id_fkey(stage_name),
+          professional_profiles!verification_requests_profile_id_fkey(company_name)
         `)
         .order('created_at', { ascending: false });
 

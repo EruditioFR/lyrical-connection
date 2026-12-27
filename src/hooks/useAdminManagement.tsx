@@ -1,5 +1,6 @@
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
+import { ARTIST_PROFILE_COLUMNS, PROFESSIONAL_PROFILE_COLUMNS, fetchArtistContacts, fetchProfessionalContacts, withContacts } from '@/lib/profileColumns';
 import { useAuth } from '@/hooks/useAuth';
 import { useToast } from '@/hooks/use-toast';
 
@@ -14,21 +15,26 @@ export const useAdminManagement = () => {
     queryFn: async () => {
       const { data: artistProfiles, error: artistError } = await supabase
         .from('artist_profiles')
-        .select('*')
+        .select(ARTIST_PROFILE_COLUMNS)
         .order('created_at', { ascending: false });
 
       const { data: professionalProfiles, error: professionalError } = await supabase
         .from('professional_profiles')
-        .select('*')
+        .select(PROFESSIONAL_PROFILE_COLUMNS)
         .order('created_at', { ascending: false });
 
       if (artistError || professionalError) {
         throw artistError || professionalError;
       }
 
+      // Coordonnées : lues à part (réservées aux administrateurs côté base)
+      const [artistContacts, professionalContacts] = await Promise.all([
+        fetchArtistContacts((artistProfiles || []).map(a => a.id)),
+        fetchProfessionalContacts((professionalProfiles || []).map(p => p.id)),
+      ]);
       return {
-        artists: artistProfiles || [],
-        professionals: professionalProfiles || [],
+        artists: withContacts(artistProfiles || [], artistContacts),
+        professionals: withContacts(professionalProfiles || [], professionalContacts),
       };
     },
     enabled: !!user,
@@ -40,21 +46,26 @@ export const useAdminManagement = () => {
     queryFn: async () => {
       const { data: artistProfiles, error: artistError } = await supabase
         .from('artist_profiles')
-        .select('*')
+        .select(ARTIST_PROFILE_COLUMNS)
         .eq('is_free_account', true);
 
       const { data: professionalProfiles, error: professionalError } = await supabase
         .from('professional_profiles')
-        .select('*')
+        .select(PROFESSIONAL_PROFILE_COLUMNS)
         .eq('is_free_account', true);
 
       if (artistError || professionalError) {
         throw artistError || professionalError;
       }
 
+      // Coordonnées : lues à part (réservées aux administrateurs côté base)
+      const [artistContacts, professionalContacts] = await Promise.all([
+        fetchArtistContacts((artistProfiles || []).map(a => a.id)),
+        fetchProfessionalContacts((professionalProfiles || []).map(p => p.id)),
+      ]);
       return {
-        artists: artistProfiles || [],
-        professionals: professionalProfiles || [],
+        artists: withContacts(artistProfiles || [], artistContacts),
+        professionals: withContacts(professionalProfiles || [], professionalContacts),
       };
     },
     enabled: !!user,
