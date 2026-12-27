@@ -1543,8 +1543,12 @@ export type Database = {
           id: string
           is_deleted_by_recipient: boolean
           is_deleted_by_sender: boolean
+          is_purged_by_recipient: boolean
+          is_purged_by_sender: boolean
           is_read: boolean
           is_starred: boolean
+          is_starred_by_recipient: boolean
+          is_starred_by_sender: boolean
           read_at: string | null
           recipient_id: string
           reply_to_id: string | null
@@ -1560,8 +1564,12 @@ export type Database = {
           id?: string
           is_deleted_by_recipient?: boolean
           is_deleted_by_sender?: boolean
+          is_purged_by_recipient?: boolean
+          is_purged_by_sender?: boolean
           is_read?: boolean
           is_starred?: boolean
+          is_starred_by_recipient?: boolean
+          is_starred_by_sender?: boolean
           read_at?: string | null
           recipient_id: string
           reply_to_id?: string | null
@@ -1576,8 +1584,12 @@ export type Database = {
           id?: string
           is_deleted_by_recipient?: boolean
           is_deleted_by_sender?: boolean
+          is_purged_by_recipient?: boolean
+          is_purged_by_sender?: boolean
           is_read?: boolean
           is_starred?: boolean
+          is_starred_by_recipient?: boolean
+          is_starred_by_sender?: boolean
           read_at?: string | null
           recipient_id?: string
           reply_to_id?: string | null
@@ -3321,6 +3333,7 @@ export type Database = {
         Returns: boolean
       }
       is_tenant_admin: { Args: { target_tenant_id: string }; Returns: boolean }
+      purge_mail_messages: { Args: { p_ids: string[] }; Returns: number }
       reset_rate_limit_windows: {
         Args: Record<PropertyKey, never>
         Returns: undefined
