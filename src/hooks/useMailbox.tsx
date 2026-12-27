@@ -218,7 +218,7 @@ export const useMailbox = () => {
   const purge = async (messages: MailMessage[]) => {
     if (messages.length === 0) return;
     const ids = messages.map(m => m.id);
-    let { error } = await supabase.rpc('purge_mail_messages', { p_ids: ids });
+    let { error } = await supabase.rpc('purge_mail_messages' as never, { p_ids: ids } as never);
     if (isMissingFunction(error)) {
       // Base pas encore migrée : ancien comportement (suppression de la ligne)
       ({ error } = await supabase.from('mail_messages').delete().in('id', ids));
