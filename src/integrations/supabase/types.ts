@@ -679,6 +679,48 @@ export type Database = {
           },
         ]
       }
+      artist_unavailabilities: {
+        Row: {
+          artist_profile_id: string
+          created_at: string
+          end_date: string
+          id: string
+          kind: string
+          start_date: string
+          title: string | null
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          artist_profile_id: string
+          created_at?: string
+          end_date: string
+          id?: string
+          kind?: string
+          start_date: string
+          title?: string | null
+          updated_at?: string
+        }
+        Update: {
+          artist_profile_id?: string
+          created_at?: string
+          end_date?: string
+          id?: string
+          kind?: string
+          start_date?: string
+          title?: string | null
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "artist_unavailabilities_artist_profile_id_fkey"
+            columns: ["artist_profile_id"]
+            isOneToOne: false
+            referencedRelation: "artist_profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       blog_posts: {
         Row: {
           content: string
@@ -878,6 +920,43 @@ export type Database = {
           },
           {
             foreignKeyName: "casting_invitations_professional_profile_id_fkey"
+            columns: ["professional_profile_id"]
+            isOneToOne: false
+            referencedRelation: "professional_profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      casting_jury_members: {
+        Row: {
+          casting_id: string
+          created_at: string
+          id: string
+          professional_profile_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          casting_id: string
+          created_at?: string
+          id?: string
+          professional_profile_id: string
+        }
+        Update: {
+          casting_id?: string
+          created_at?: string
+          id?: string
+          professional_profile_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "casting_jury_members_casting_id_fkey"
+            columns: ["casting_id"]
+            isOneToOne: false
+            referencedRelation: "castings"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "casting_jury_members_professional_profile_id_fkey"
             columns: ["professional_profile_id"]
             isOneToOne: false
             referencedRelation: "professional_profiles"
@@ -1911,6 +1990,131 @@ export type Database = {
           user_id?: string | null
         }
         Relationships: []
+      }
+      professional_artist_list_items: {
+        Row: {
+          artist_profile_id: string
+          created_at: string
+          id: string
+          list_id: string
+          role_name: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          artist_profile_id: string
+          created_at?: string
+          id?: string
+          list_id: string
+          role_name?: string | null
+        }
+        Update: {
+          artist_profile_id?: string
+          created_at?: string
+          id?: string
+          list_id?: string
+          role_name?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "professional_artist_list_items_artist_profile_id_fkey"
+            columns: ["artist_profile_id"]
+            isOneToOne: false
+            referencedRelation: "artist_profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "professional_artist_list_items_list_id_fkey"
+            columns: ["list_id"]
+            isOneToOne: false
+            referencedRelation: "professional_artist_lists"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      professional_artist_lists: {
+        Row: {
+          created_at: string
+          description: string | null
+          id: string
+          name: string
+          professional_profile_id: string
+          share_token: string | null
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          description?: string | null
+          id?: string
+          name: string
+          professional_profile_id: string
+          share_token?: string | null
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          description?: string | null
+          id?: string
+          name?: string
+          professional_profile_id?: string
+          share_token?: string | null
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "professional_artist_lists_professional_profile_id_fkey"
+            columns: ["professional_profile_id"]
+            isOneToOne: false
+            referencedRelation: "professional_profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      professional_artist_notes: {
+        Row: {
+          artist_profile_id: string
+          created_at: string
+          id: string
+          note: string
+          professional_profile_id: string
+          tags: string[]
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          artist_profile_id: string
+          created_at?: string
+          id?: string
+          note?: string
+          professional_profile_id: string
+          tags?: string[]
+          updated_at?: string
+        }
+        Update: {
+          artist_profile_id?: string
+          created_at?: string
+          id?: string
+          note?: string
+          professional_profile_id?: string
+          tags?: string[]
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "professional_artist_notes_artist_profile_id_fkey"
+            columns: ["artist_profile_id"]
+            isOneToOne: false
+            referencedRelation: "artist_profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "professional_artist_notes_professional_profile_id_fkey"
+            columns: ["professional_profile_id"]
+            isOneToOne: false
+            referencedRelation: "professional_profiles"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       professional_availability: {
         Row: {
@@ -3094,6 +3298,7 @@ export type Database = {
         Args: { user_id_to_delete: string }
         Returns: boolean
       }
+      get_shared_artist_list: { Args: { p_token: string }; Returns: Json }
       has_role: {
         Args: {
           _role: Database["public"]["Enums"]["user_role"]
@@ -3104,6 +3309,16 @@ export type Database = {
       increment_casting_views: {
         Args: { casting_id: string }
         Returns: undefined
+      }
+      is_application_juror: {
+        Args: { p_application_id: string }
+        Returns: boolean
+      }
+      is_casting_juror: { Args: { p_casting_id: string }; Returns: boolean }
+      is_casting_owner: { Args: { p_casting_id: string }; Returns: boolean }
+      is_juror_for_professional: {
+        Args: { p_professional_profile_id: string }
+        Returns: boolean
       }
       is_tenant_admin: { Args: { target_tenant_id: string }; Returns: boolean }
       reset_rate_limit_windows: {
