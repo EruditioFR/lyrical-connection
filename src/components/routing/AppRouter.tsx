@@ -39,6 +39,7 @@ import About from '@/pages/About';
 import Admin from '@/pages/Admin';
 import AdminProfile from '@/pages/AdminProfile';
 import NotFound from '@/pages/NotFound';
+import PublicArtistPage from '@/pages/PublicArtistPage';
 import LegalNotice from '@/pages/LegalNotice';
 import PrivacyPolicy from '@/pages/PrivacyPolicy';
 import TermsOfService from '@/pages/TermsOfService';
@@ -90,11 +91,11 @@ export const AppRouter = () => {
       <Route path="/professionnels" element={<ProfessionalsList />} />
       
       {/* Protected routes with subscription required */}
-      <Route path="/dashboard" element={<AuthGuard><SubscriptionGuard><Dashboard /></SubscriptionGuard></AuthGuard>} />
-      <Route path="/profil" element={<AuthGuard><SubscriptionGuard><Profile /></SubscriptionGuard></AuthGuard>} />
+      <Route path="/dashboard" element={<AuthGuard><SubscriptionGuard allowArtists><Dashboard /></SubscriptionGuard></AuthGuard>} />
+      <Route path="/profil" element={<AuthGuard><Profile /></AuthGuard>} />
       <Route path="/professional-profile" element={<AuthGuard><SubscriptionGuard><ProfessionalProfile /></SubscriptionGuard></AuthGuard>} />
       <Route path="/profil-professionnel" element={<AuthGuard><SubscriptionGuard><ProfessionalProfile /></SubscriptionGuard></AuthGuard>} />
-      <Route path="/artistes/:id" element={<AuthGuard><SubscriptionGuard><ArtistProfile /></SubscriptionGuard></AuthGuard>} />
+      <Route path="/artistes/:id" element={<AuthGuard><SubscriptionGuard allowArtists><ArtistProfile /></SubscriptionGuard></AuthGuard>} />
       <Route path="/professionnel/:id" element={<AuthGuard><SubscriptionGuard><ProfessionalProfile /></SubscriptionGuard></AuthGuard>} />
       
       {/* Protected casting routes with subscription required */}
@@ -126,19 +127,21 @@ export const AppRouter = () => {
       <Route path="/professionnels/:id" element={<AuthGuard><SubscriptionGuard><ProfessionalDetail /></SubscriptionGuard></AuthGuard>} />
       
       {/* Protected messaging routes with subscription required */}
-      <Route path="/messages" element={<AuthGuard><SubscriptionGuard><Messages /></SubscriptionGuard></AuthGuard>} />
-      <Route path="/professional/messages" element={<AuthGuard><SubscriptionGuard><ProfessionalMessages /></SubscriptionGuard></AuthGuard>} />
+      <Route path="/messages" element={<AuthGuard><Messages /></AuthGuard>} />
+      <Route path="/professional/messages" element={<AuthGuard><ProfessionalMessages /></AuthGuard>} />
       
       {/* Other routes - subscription management doesn't require active subscription */}
-      <Route path="/notifications" element={<AuthGuard><SubscriptionGuard><Notifications /></SubscriptionGuard></AuthGuard>} />
+      <Route path="/notifications" element={<AuthGuard><Notifications /></AuthGuard>} />
       <Route path="/facturation" element={<AuthGuard><Billing /></AuthGuard>} />
       <Route path="/subscription" element={<AuthGuard><Subscription /></AuthGuard>} />
       <Route path="/subscription/success" element={<AuthGuard><SubscriptionSuccess /></AuthGuard>} />
       <Route path="/subscription/error" element={<AuthGuard><SubscriptionError /></AuthGuard>} />
       <Route path="/invitation/:token" element={<Invitation />} />
-      <Route path="/change-password" element={<AuthGuard><SubscriptionGuard><ChangePassword /></SubscriptionGuard></AuthGuard>} />
+      <Route path="/change-password" element={<AuthGuard><ChangePassword /></AuthGuard>} />
       <Route path="/admin" element={<AuthGuard><Admin /></AuthGuard>} />
       <Route path="/admin-profile" element={<AuthGuard><AdminProfile /></AuthGuard>} />
+      {/* Page personnelle d'un chanteur abonné : lyrisphere.com/<nom> (noms des routes ci-dessus réservés) */}
+      <Route path="/:slug" element={<PublicArtistPage />} />
       <Route path="*" element={<NotFound />} />
     </Routes>
   );

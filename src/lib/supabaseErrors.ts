@@ -13,3 +13,7 @@ export const isMissingColumn = (error: { code?: string } | null) =>
 // Fonction SQL inconnue (migration pas encore appliquée)
 export const isMissingFunction = (error: { code?: string } | null) =>
   !!error && (error.code === 'PGRST202' || error.code === '42883');
+
+// Refus de la base faute d'abonnement (règles du réseau : messagerie, adresse personnelle)
+export const isSubscriptionRequired = (error: { code?: string; hint?: string } | null) =>
+  !!error && error.code === '42501' && error.hint === 'subscription_required';

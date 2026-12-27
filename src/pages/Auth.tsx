@@ -10,6 +10,7 @@ import { supabase } from '@/integrations/supabase/client';
 import { useAuth } from '@/hooks/useAuth';
 import { useToast } from '@/hooks/use-toast';
 import Layout from '@/components/layout/Layout';
+import { PROFESSIONAL_ROLE_GROUPS, PROFESSIONAL_ROLE_LABELS } from '@/constants/professionalRoles';
 import { Music, LogIn, UserPlus, User, Briefcase, Mail, CheckCircle, Shield, Clock, ExternalLink, ArrowRight, Star, Users, Building } from 'lucide-react';
 import { cn } from "@/lib/utils";
 
@@ -38,6 +39,15 @@ const professionalRoles = [{
 }, {
   value: 'competition_director',
   label: 'Directeur de concours / jury'
+}, {
+  value: 'stage_director',
+  label: 'Metteur en scène'
+}, {
+  value: 'author',
+  label: 'Auteur / librettiste'
+}, {
+  value: 'composer',
+  label: 'Compositeur'
 }];
 const Auth = () => {
   const navigate = useNavigate();
@@ -698,19 +708,14 @@ const Auth = () => {
                             </SelectTrigger>
                             <SelectContent>
                               <div className="p-2">
-                                <div className="text-xs font-medium text-muted-foreground mb-2 px-2">DIRECTION ARTISTIQUE</div>
-                                <SelectItem value="casting_director">Directeur de casting / Directeur artistique</SelectItem>
-                                <SelectItem value="opera_house_manager">Responsable de maison d&apos;opéra</SelectItem>
-                                <SelectItem value="producer">Producteur de spectacle / festival</SelectItem>
-                                
-                                <div className="text-xs font-medium text-muted-foreground mb-2 mt-4 px-2">FORMATION & COACHING</div>
-                                <SelectItem value="vocal_coach">Chef de chant / Coach vocal</SelectItem>
-                                <SelectItem value="voice_teacher">Professeur de chant / Pédagogue</SelectItem>
-                                
-                                <div className="text-xs font-medium text-muted-foreground mb-2 mt-4 px-2">ACCOMPAGNEMENT</div>
-                                <SelectItem value="conductor">Chef d&apos;orchestre</SelectItem>
-                                <SelectItem value="artistic_agent">Agent artistique / Manager</SelectItem>
-                                <SelectItem value="competition_director">Directeur de concours / jury</SelectItem>
+                                {PROFESSIONAL_ROLE_GROUPS.map((group, i) => (
+                                  <React.Fragment key={group.label}>
+                                    <div className={`text-xs font-medium text-muted-foreground mb-2 px-2 uppercase tracking-[0.14em] ${i > 0 ? 'mt-4' : ''}`}>{group.label}</div>
+                                    {group.roles.map(role => (
+                                      <SelectItem key={role} value={role}>{PROFESSIONAL_ROLE_LABELS[role]}</SelectItem>
+                                    ))}
+                                  </React.Fragment>
+                                ))}
                               </div>
                             </SelectContent>
                           </Select>

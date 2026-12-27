@@ -40,6 +40,7 @@ import ArtistBadges from '@/components/profile/ArtistBadges';
 import JuryEvaluationPanel from '@/components/jury/JuryEvaluationPanel';
 import ProfessionalArtistTools from '@/components/professional/ProfessionalArtistTools';
 import AvailabilityTab from '@/components/profile/AvailabilityTab';
+import { useArtistFollow } from '@/hooks/useArtistFollow';
 
 
 const ArtistProfile = () => {
@@ -119,6 +120,31 @@ const ArtistProfile = () => {
 
   // Si l'utilisateur connecté est un artiste et qu'il consulte son propre profil
   const isOwnProfile = user && currentUserProfile?.id === id;
+  // Réseau : un chanteur peut contacter et suivre un autre chanteur sans abonnement ;
+  // un professionnel le contacte (la base exige alors un abonnement de celui qui écrit en premier)
+  const canContact = !isOwnProfile && (isProfessional || !!currentUserProfile);
+  const follow = useArtistFollow(id, currentUserProfile?.id);
+  const networkActions = (
+    <>
+      {canContact && (
+        <Button size={isMobile ? 'sm' : 'default'} onClick={() => setShowComposeMessage(true)}>
+          <MessageCircle className="w-4 h-4 mr-2" />
+          Contacter
+        </Button>
+      )}
+      {follow.available && follow.canFollow && (
+        <Button
+          size={isMobile ? 'sm' : 'default'}
+          variant="outline"
+          onClick={follow.toggle}
+          disabled={follow.isToggling}
+          aria-pressed={follow.following}
+        >
+          {follow.following ? 'Suivi' : 'Suivre'}
+        </Button>
+      )}
+    </>
+  );
 
   if (isLoading) {
     return (
@@ -207,18 +233,7 @@ const ArtistProfile = () => {
                 {isMobile ? 'Éditer' : 'Editer mon profil'}
               </Button>
             )}
-            
-            {/* Bouton Contact pour messagerie interne */}
-            {!isOwnProfile && user && (
-              <Button 
-                size={isMobile ? "default" : "lg"}
-                onClick={() => setShowComposeMessage(true)}
-                className="bg-primary text-primary-foreground hover:bg-primary/90 shadow-lg hover:shadow-xl transition-all duration-300 font-semibold px-4"
-              >
-                <MessageCircle className="w-4 h-4 mr-2" />
-                {isMobile ? 'Contact' : 'Contacter'}
-              </Button>
-            )}
+            {/* Contacter : voir les actions du réseau sous le nom (un seul bouton) */}
           </div>
         </div>
 
@@ -254,6 +269,11 @@ const ArtistProfile = () => {
                     
                     {/* Badges */}
                     <ArtistBadges artistProfileId={profile.id} className="mb-3" />
+                    {follow.available && follow.followers > 0 && (
+                      <p className="text-sm text-muted-foreground mb-3">
+                        Suivi par {follow.followers} chanteur{follow.followers > 1 ? 's' : ''}
+                      </p>
+                    )}
                     <div className={`flex ${isMobile ? 'flex-col gap-2' : 'items-center gap-4'} text-muted-foreground mb-4`}>
                       {profile.voice_type && (
                         <Badge variant="secondary" className="text-sm w-fit">
@@ -279,12 +299,7 @@ const ArtistProfile = () => {
                     {/* Mobile: Actions buttons */}
                     {isMobile && (
                       <div className="flex gap-2 justify-center mb-6">
-                        {!isOwnProfile && isProfessional && (
-                          <Button size="sm" onClick={() => setShowComposeMessage(true)}>
-                            <MessageCircle className="w-4 h-4 mr-2" />
-                            Contacter
-                          </Button>
-                        )}
+                        {networkActions}
                       </div>
                     )}
 
@@ -294,7 +309,7 @@ const ArtistProfile = () => {
                       <div className={`${isMobile ? '' : 'lg:col-span-3'}`}>
                         {/* Informations supplémentaires */}
                         <div className={`mb-6 flex ${isMobile ? 'flex-col gap-3' : 'flex-wrap gap-6'}`}>
-                          {profile.experience_years !== null && (
+                          {profile.experience_years != null && profile.experience_years > 0 && (
                             <div className="flex items-center gap-2 text-sm">
                               <Clock className="w-4 h-4 text-muted-foreground" />
                               <span className="font-medium text-foreground">{profile.experience_years}</span>
@@ -346,13 +361,7 @@ const ArtistProfile = () => {
                   {/* Actions Desktop */}
                   {!isMobile && (
                     <div className="flex gap-2">
-                      {!isOwnProfile && isProfessional && (
-                        // Même chemin que sur mobile : le message arrive dans la messagerie de l'artiste
-                        <Button onClick={() => setShowComposeMessage(true)}>
-                          <MessageCircle className="w-4 h-4 mr-2" />
-                          Contacter
-                        </Button>
-                      )}
+                      {networkActions}
                     </div>
                   )}
                 </div>
@@ -412,7 +421,7 @@ const ArtistProfile = () => {
                 </CardTitle>
               </CardHeader>
               <CardContent className={isMobile ? 'p-4' : ''}>
-                <RepertoireTab artistProfileId={profile.id} />
+                <RepertoireTab artistProfileId={profile.id} readOnly={!isOwnProfile} />
               </CardContent>
             </Card>
           </div>

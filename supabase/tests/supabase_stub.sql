@@ -1,0 +1,23 @@
+-- Schéma minimal imitant Supabase (rôles, auth.uid(), droits par défaut) pour tester les migrations hors ligne
+DO $$ BEGIN CREATE ROLE anon; EXCEPTION WHEN duplicate_object THEN NULL; END $$; DO $$ BEGIN CREATE ROLE authenticated; EXCEPTION WHEN duplicate_object THEN NULL; END $$;
+CREATE SCHEMA auth;
+CREATE FUNCTION auth.uid() RETURNS uuid LANGUAGE sql STABLE AS $$ SELECT nullif(current_setting('test.uid', true), '')::uuid $$;
+GRANT USAGE ON SCHEMA auth TO anon, authenticated; GRANT EXECUTE ON FUNCTION auth.uid() TO anon, authenticated;
+CREATE TYPE public.professional_role AS ENUM ('casting_director','vocal_coach','conductor','opera_house_manager','voice_teacher','artistic_agent','producer','competition_director');
+CREATE TYPE public.user_role AS ENUM ('admin','user');
+CREATE TABLE public.user_roles (user_id uuid, role user_role);
+CREATE FUNCTION public.has_role(_user_id uuid, _role user_role) RETURNS boolean LANGUAGE sql STABLE SECURITY DEFINER AS $$ SELECT EXISTS (SELECT 1 FROM user_roles WHERE user_id=_user_id AND role=_role) $$;
+CREATE TABLE public.subscriptions (id uuid default gen_random_uuid(), user_id uuid, status text);
+CREATE TABLE public.artist_profiles (id uuid primary key default gen_random_uuid(), user_id uuid, stage_name text, is_active boolean default true, is_free_account boolean default false, created_by_admin uuid, public_visibility_premium boolean default false, premium_subscription_end timestamptz);
+CREATE TABLE public.professional_profiles (id uuid primary key default gen_random_uuid(), user_id uuid, company_name text, professional_role professional_role, is_active boolean default true, is_free_account boolean default false, created_by_admin uuid, public_visibility_premium boolean default false, premium_subscription_end timestamptz);
+CREATE TABLE public.mail_messages (id uuid primary key default gen_random_uuid(), sender_id uuid, recipient_id uuid, subject text, content text);
+ALTER TABLE public.artist_profiles ENABLE ROW LEVEL SECURITY;
+CREATE POLICY sel ON public.artist_profiles FOR SELECT USING (true);
+CREATE POLICY upd ON public.artist_profiles FOR UPDATE USING (user_id = auth.uid());
+ALTER TABLE public.mail_messages ENABLE ROW LEVEL SECURITY;
+CREATE POLICY ins ON public.mail_messages FOR INSERT WITH CHECK (sender_id = auth.uid());
+CREATE POLICY msel ON public.mail_messages FOR SELECT USING (sender_id = auth.uid() OR recipient_id = auth.uid());
+GRANT USAGE ON SCHEMA public TO anon, authenticated;
+GRANT SELECT, INSERT, UPDATE, DELETE ON ALL TABLES IN SCHEMA public TO anon, authenticated;
+ALTER DEFAULT PRIVILEGES IN SCHEMA public GRANT SELECT, INSERT, UPDATE, DELETE ON TABLES TO anon, authenticated;
+ALTER DEFAULT PRIVILEGES IN SCHEMA public GRANT EXECUTE ON FUNCTIONS TO anon, authenticated;

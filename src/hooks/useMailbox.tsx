@@ -1,9 +1,10 @@
 import { useEffect, useMemo } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
+import { ToastAction } from '@/components/ui/toast';
 import { supabase } from '@/integrations/supabase/client';
 import { useToast } from '@/hooks/use-toast';
 import { useAuth } from '@/hooks/useAuth';
-import { isMissingColumn, isMissingFunction } from '@/lib/supabaseErrors';
+import { isMissingColumn, isMissingFunction, isSubscriptionRequired } from '@/lib/supabaseErrors';
 import { sortIntoFolders, isStarredBy, type RawMailMessage } from '@/utils/mailFolders';
 
 interface Party {
@@ -133,7 +134,18 @@ export const useMailbox = () => {
       invalidate();
       toast({ title: 'Message envoyé', description: 'Votre message a été envoyé avec succès.' });
     },
-    onError: notifyError("Le message n'a pas pu être envoyé"),
+    onError: (error: Error) => {
+      if (isSubscriptionRequired(error as unknown as { code?: string; hint?: string })) {
+        toast({
+          title: 'Abonnement nécessaire',
+          description: error.message,
+          variant: 'destructive',
+          action: <ToastAction altText="Voir les offres" onClick={() => { window.location.href = '/pricing'; }}>Voir les offres</ToastAction>,
+        });
+        return;
+      }
+      notifyError("Le message n'a pas pu être envoyé")(error);
+    },
   });
 
   const markAsReadMutation = useMutation({

@@ -242,7 +242,20 @@ export const ComposeMessage = ({
     }
   };
 
-  const canSend = recipient && subject.trim() && content.trim();
+  // Règle du réseau (appliquée en base) : entre chanteurs, libre ; avec un professionnel, celui qui
+  // écrit le premier doit être abonné. On prévient avant la rédaction plutôt qu'au refus.
+  const { data: allowedToWrite = true } = useQuery({
+    queryKey: ['can-send-mail', user?.id, recipient],
+    enabled: !!user?.id && !!recipient,
+    queryFn: async () => {
+      const { data, error } = await supabase.rpc('can_i_message', { p_recipient: recipient });
+      // Fonction pas encore déployée : on laisse la base trancher à l'envoi
+      if (error) return true;
+      return data !== false;
+    },
+  });
+
+  const canSend = recipient && subject.trim() && content.trim() && allowedToWrite;
 
   return (
     <Card className="w-full max-w-4xl mx-auto flex flex-col sm:h-auto h-[calc(100dvh-7rem)]">
@@ -384,6 +397,14 @@ export const ComposeMessage = ({
 
 
         </div>
+
+        {!allowedToWrite && (
+          <p className="border-l-2 border-gold-600 pl-3 text-sm" role="status">
+            Un abonnement est nécessaire pour écrire en premier à ce membre. S'il vous écrit, vous
+            pourrez lui répondre librement.{' '}
+            <a href="/pricing" className="underline underline-offset-4">Voir les offres</a>
+          </p>
+        )}
 
         {/* Actions principales */}
         <div className="sticky bottom-0 mt-auto flex flex-col gap-3 border-t bg-background/95 backdrop-blur pt-4 pb-[calc(env(safe-area-inset-bottom)+0.75rem)]">

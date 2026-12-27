@@ -1,4 +1,5 @@
 
+import { PROFESSIONAL_ROLE_LABELS } from '@/constants/professionalRoles';
 import React, { useState, useEffect } from 'react';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
@@ -204,14 +205,9 @@ const EditProfessionalProfileDialog = ({ account, onAccountUpdated }: EditProfes
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
-                    <SelectItem value="vocal_coach">Coach vocal</SelectItem>
-                    <SelectItem value="opera_house_manager">Directeur d'opéra</SelectItem>
-                    <SelectItem value="conductor">Chef d'orchestre</SelectItem>
-                    <SelectItem value="casting_director">Directeur de casting</SelectItem>
-                    <SelectItem value="artistic_agent">Agent</SelectItem>
-                    <SelectItem value="voice_teacher">Accompagnateur</SelectItem>
-                    <SelectItem value="producer">Producteur</SelectItem>
-                    <SelectItem value="competition_director">Gestionnaire de salle</SelectItem>
+                    {Object.entries(PROFESSIONAL_ROLE_LABELS).map(([value, label]) => (
+                      <SelectItem key={value} value={value}>{label}</SelectItem>
+                    ))}
                   </SelectContent>
                 </Select>
               </div>

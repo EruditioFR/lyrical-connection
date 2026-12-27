@@ -13,7 +13,8 @@ const files = walk('src');
 const sources = files.map(file => ({ file, text: readFileSync(file, 'utf8') }));
 
 const routes = sources.flatMap(({ text }) => [...text.matchAll(/path[=:]\s*"(\/[^"]*)"/g)].map(m => m[1]));
-const matchers = routes.map(r => new RegExp('^' + r.replace(/:[^/]+/g, '[^/]+') + '/?$'));
+// La page personnelle /:slug accepterait n'importe quel segment : elle ne compte pas comme cible de lien
+const matchers = routes.filter(r => r !== '/:slug').map(r => new RegExp('^' + r.replace(/:[^/]+/g, '[^/]+') + '/?$'));
 
 // to="/…", navigate('/…'), navigate(`/…/${id}`), href="/…", window.location.href = '/…', to: '/…'
 const LINK = /(?:\bto=\{?|navigate\(|\bhref=\{?|window\.location\.href\s*=\s*|\bto:\s*)(["'`])(\/[^"'`?#]*)\1?/g;
@@ -22,6 +23,8 @@ describe('liens internes', () => {
   it('pointent tous vers une route existante', () => {
     const broken = sources.flatMap(({ file, text }) =>
       [...text.matchAll(LINK)]
+        // Lien vers une page personnelle : `/${adresse}`, tout le chemin est l'adresse choisie
+        .filter(m => !/^\/\$\{[^}]*\}$/.test(m[2]))
         .map(m => ({ url: m[2].replace(/\$\{[^}]*\}/g, 'x'), at: `${file}:${text.slice(0, m.index).split('\n').length}` }))
         .filter(({ url }) => !url.startsWith('//') && !url.includes('${') && !matchers.some(re => re.test(url)))
         .map(({ url, at }) => `${url} (${at})`)
