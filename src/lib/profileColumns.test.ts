@@ -25,7 +25,8 @@ describe('colonnes lisibles des profils', () => {
       const p = join(dir, n);
       return statSync(p).isDirectory() ? walk(p) : /\.tsx?$/.test(p) && !p.includes('integrations/supabase') && !p.endsWith('.test.ts') ? [p] : [];
     });
-    const offenders = walk('src').flatMap(file => {
+    // profileColumns.ts garde une lecture directe, seulement tant que la migration n'est pas appliquée
+    const offenders = walk('src').filter(file => !file.endsWith('lib/profileColumns.ts')).flatMap(file => {
       const text = readFileSync(file, 'utf8');
       return [...text.matchAll(/from\('(artist_profiles|professional_profiles)'\)\s*(?:\.\w+\([^)]*\)\s*)*?\.select\(([^)]*)\)/g)]
         .filter(m => m[2].trim() === '' || /['"`]\s*\*\s*['"`]/.test(m[2]) || SENSITIVE.some(c => m[2].includes(c)))

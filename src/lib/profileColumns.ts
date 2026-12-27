@@ -1,4 +1,5 @@
 import { supabase } from '@/integrations/supabase/client';
+import { isMissingFunction } from '@/lib/supabaseErrors';
 
 // Les e-mails et téléphones des profils ne sont plus lisibles directement (migration
 // 20261228100000_protect_contact_details.sql) : `select('*')` sur ces tables échoue désormais.
@@ -21,6 +22,13 @@ export const fetchArtistContacts = async (artistIds: (string | null | undefined)
   const map = new Map<string, ContactDetails>();
   if (ids.length === 0) return map;
   const { data, error } = await supabase.rpc('get_artist_contacts', { p_artist_ids: ids });
+  if (isMissingFunction(error)) {
+    // Avant la migration 20261228100000, la fonction n'existe pas mais les colonnes sont encore
+    // lisibles : on les lit directement, sinon un formulaire enregistré effacerait les coordonnées.
+    const { data: legacy } = await supabase.from('artist_profiles').select('id, contact_email, phone').in('id', ids);
+    for (const row of legacy ?? []) map.set(row.id, { contact_email: row.contact_email, phone: row.phone });
+    return map;
+  }
   if (error) {
     console.warn('Coordonnées des artistes indisponibles :', error.message);
     return map;
@@ -35,6 +43,13 @@ export const fetchProfessionalContacts = async (professionalIds: (string | null 
   const map = new Map<string, ContactDetails>();
   if (ids.length === 0) return map;
   const { data, error } = await supabase.rpc('get_professional_contacts', { p_professional_ids: ids });
+  if (isMissingFunction(error)) {
+    // Avant la migration 20261228100000, la fonction n'existe pas mais les colonnes sont encore
+    // lisibles : on les lit directement, sinon un formulaire enregistré effacerait les coordonnées.
+    const { data: legacy } = await supabase.from('professional_profiles').select('id, contact_email, phone').in('id', ids);
+    for (const row of legacy ?? []) map.set(row.id, { contact_email: row.contact_email, phone: row.phone });
+    return map;
+  }
   if (error) {
     console.warn('Coordonnées des professionnels indisponibles :', error.message);
     return map;
