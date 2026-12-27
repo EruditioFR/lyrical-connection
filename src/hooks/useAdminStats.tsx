@@ -16,7 +16,7 @@ export const useAdminStats = () => {
       // Récupérer le nombre d'artistes actifs (non-admin)
       let artistQuery = supabase
         .from('artist_profiles')
-        .select('*', { count: 'exact' })
+        .select('id', { count: 'exact', head: true })
         .eq('is_active', true);
 
       if (adminUserIds.length > 0) {
@@ -28,7 +28,7 @@ export const useAdminStats = () => {
       // Récupérer le nombre de professionnels actifs (non-admin)
       let professionalQuery = supabase
         .from('professional_profiles')
-        .select('*', { count: 'exact' })
+        .select('id', { count: 'exact', head: true })
         .eq('is_active', true);
 
       if (adminUserIds.length > 0) {
@@ -42,25 +42,25 @@ export const useAdminStats = () => {
       // Récupérer le nombre d'utilisateurs avec un abonnement actif
       const { count: paidUsers } = await supabase
         .from('subscriptions')
-        .select('*', { count: 'exact' })
+        .select('id', { count: 'exact', head: true })
         .in('status', ['active', 'trialing']);
 
       // Récupérer le nombre de demandes de vérification en attente
       const { count: pendingVerifications } = await supabase
         .from('verification_requests')
-        .select('*', { count: 'exact' })
+        .select('id', { count: 'exact', head: true })
         .eq('status', 'pending');
 
       // Récupérer le nombre de castings actifs
       const { count: activeCastings } = await supabase
         .from('castings')
-        .select('*', { count: 'exact' })
+        .select('id', { count: 'exact', head: true })
         .eq('is_active', true);
 
       // Récupérer le nombre d'événements publiés
       const { count: publishedEvents } = await supabase
         .from('professional_events')
-        .select('*', { count: 'exact' })
+        .select('id', { count: 'exact', head: true })
         .eq('status', 'published');
 
       // Récupérer les candidatures récentes (derniers 30 jours)
@@ -69,13 +69,13 @@ export const useAdminStats = () => {
 
       const { count: recentApplications } = await supabase
         .from('applications')
-        .select('*', { count: 'exact' })
+        .select('id', { count: 'exact', head: true })
         .gte('created_at', thirtyDaysAgo.toISOString());
 
       // Récupérer les contacts professionnels non traités
       const { count: pendingContacts } = await supabase
         .from('professional_contacts')
-        .select('*', { count: 'exact' })
+        .select('id', { count: 'exact', head: true })
         .eq('status', 'sent');
 
       // Calculer la croissance mensuelle des utilisateurs
@@ -84,7 +84,7 @@ export const useAdminStats = () => {
 
       let lastMonthArtistQuery = supabase
         .from('artist_profiles')
-        .select('*', { count: 'exact' })
+        .select('id', { count: 'exact', head: true })
         .lte('created_at', lastMonth.toISOString());
 
       if (adminUserIds.length > 0) {
@@ -95,7 +95,7 @@ export const useAdminStats = () => {
 
       let lastMonthProfessionalQuery = supabase
         .from('professional_profiles')
-        .select('*', { count: 'exact' })
+        .select('id', { count: 'exact', head: true })
         .lte('created_at', lastMonth.toISOString());
 
       if (adminUserIds.length > 0) {
@@ -115,7 +115,7 @@ export const useAdminStats = () => {
 
       const { count: lastWeekCastings } = await supabase
         .from('castings')
-        .select('*', { count: 'exact' })
+        .select('id', { count: 'exact', head: true })
         .lte('created_at', lastWeek.toISOString())
         .eq('is_active', true);
 

@@ -11,6 +11,7 @@ import { MapPin, Target, Building, CheckCircle, MessageCircle, Crown } from 'luc
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { ScrollArea } from '@/components/ui/scroll-area';
+import { PROFESSIONAL_PROFILE_COLUMNS } from '@/lib/profileColumns';
 
 interface Professional {
   id: string;
@@ -37,7 +38,7 @@ const ProfessionalsList = () => {
     queryFn: async () => {
       let query = supabase
         .from('professional_profiles')
-        .select('*');
+        .select(PROFESSIONAL_PROFILE_COLUMNS);
 
       // Si l'utilisateur n'est pas connecté, ne montrer que les profils premium
       if (!user) {

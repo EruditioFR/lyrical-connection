@@ -2,6 +2,7 @@
 import { useState, useEffect } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
+import { ARTIST_PROFILE_COLUMNS, fetchArtistContacts, withContacts } from '@/lib/profileColumns';
 import { useAuth } from '@/hooks/useAuth';
 import { useToast } from '@/hooks/use-toast';
 import type { Tables, TablesInsert, TablesUpdate } from '@/integrations/supabase/types';
@@ -22,7 +23,7 @@ export const useArtistProfile = () => {
       
       const { data, error } = await supabase
         .from('artist_profiles')
-        .select('*')
+        .select(ARTIST_PROFILE_COLUMNS)
         .eq('user_id', user.id)
         .maybeSingle();
 
@@ -30,8 +31,11 @@ export const useArtistProfile = () => {
         console.error('Error fetching artist profile:', error);
         throw error;
       }
+      if (!data) return null;
 
-      return data;
+      // Ses propres coordonnées : lues à part, elles ne sont plus dans la table lisible par tous
+      const contacts = await fetchArtistContacts([data.id]);
+      return withContacts([data as unknown as ArtistProfile], contacts)[0];
     },
     enabled: !!user?.id,
   });
@@ -46,7 +50,7 @@ export const useArtistProfile = () => {
           ...profileData,
           user_id: user.id,
         })
-        .select()
+        .select(ARTIST_PROFILE_COLUMNS)
         .single();
 
       if (error) throw error;
@@ -77,7 +81,7 @@ export const useArtistProfile = () => {
         .from('artist_profiles')
         .update(updates)
         .eq('user_id', user.id)
-        .select()
+        .select(ARTIST_PROFILE_COLUMNS)
         .single();
 
       if (error) throw error;

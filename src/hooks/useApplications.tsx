@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
+import { fetchArtistContacts, withContacts } from '@/lib/profileColumns';
 import { useToast } from '@/hooks/use-toast';
 import type { Tables, TablesInsert, TablesUpdate } from '@/integrations/supabase/types';
 
@@ -111,9 +112,7 @@ export const useCastingApplications = (castingId: string) => {
             birth_date,
             gender,
             nationality,
-            experience_years,
-            contact_email,
-            phone
+            experience_years
           )
         `)
         .eq('casting_id', castingId)
@@ -124,7 +123,12 @@ export const useCastingApplications = (castingId: string) => {
         throw error;
       }
 
-      return data as ApplicationWithDetails[];
+      // Coordonnées des candidats : accordées par la base au professionnel propriétaire du casting
+      const contacts = await fetchArtistContacts((data ?? []).map(a => a.artist_profiles?.id));
+      return (data ?? []).map(application => ({
+        ...application,
+        artist_profiles: application.artist_profiles && withContacts([application.artist_profiles], contacts)[0],
+      })) as ApplicationWithDetails[];
     },
     enabled: !!castingId,
   });

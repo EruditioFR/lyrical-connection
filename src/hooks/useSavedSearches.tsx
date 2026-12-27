@@ -3,6 +3,7 @@ import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import { useToast } from '@/hooks/use-toast';
 import type { Tables, TablesInsert } from '@/integrations/supabase/types';
+import { PROFESSIONAL_PROFILE_COLUMNS } from '@/lib/profileColumns';
 
 type SavedSearch = Tables<'saved_searches'>;
 type SavedSearchInsert = TablesInsert<'saved_searches'>;
@@ -62,7 +63,7 @@ export const useSaveSearch = () => {
       
       const { data: profile, error: profileError } = await supabase
         .from('professional_profiles')
-        .select('*')
+        .select(PROFESSIONAL_PROFILE_COLUMNS)
         .eq('user_id', user.id)
         .maybeSingle();
 

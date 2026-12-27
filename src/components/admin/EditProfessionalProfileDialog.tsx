@@ -92,7 +92,7 @@ const EditProfessionalProfileDialog = ({ account, onAccountUpdated }: EditProfes
         .from('professional_profiles')
         .update(updateData)
         .eq('id', account.id)
-        .select();
+        .select('id');
 
       if (error) {
         console.error('Supabase error details:', {
