@@ -10,7 +10,7 @@ export type Database = {
   // Allows to automatically instantiate createClient with right options
   // instead of createClient<Database, { PostgrestVersion: 'XX' }>(URL, KEY)
   __InternalSupabase: {
-    PostgrestVersion: "14.5"
+    PostgrestVersion: "17.1"
   }
   public: {
     Tables: {
@@ -27,6 +27,7 @@ export type Database = {
           updated_at: string
           used_at: string | null
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           expires_at: string
@@ -69,6 +70,7 @@ export type Database = {
           updated_at: string | null
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string | null
           expires_at?: string | null
@@ -120,6 +122,7 @@ export type Database = {
           window_size_seconds: number | null
           window_start: string | null
         }
+        ComputedFields: never
         Insert: {
           api_key_id?: string | null
           created_at?: string | null
@@ -167,6 +170,7 @@ export type Database = {
           tenant_id: string | null
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           additional_documents?: string[] | null
           artist_profile_id: string
@@ -234,6 +238,7 @@ export type Database = {
           translation: string | null
           verse_structure: Json | null
         }
+        ComputedFields: never
         Insert: {
           aria_id: string
           created_at?: string | null
@@ -286,6 +291,7 @@ export type Database = {
           vocal_technique_notes: string | null
           work_id: string
         }
+        ComputedFields: never
         Insert: {
           act_number?: number | null
           aria_type?: string | null
@@ -360,6 +366,7 @@ export type Database = {
           type: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           artist_profile_id: string
           created_at?: string
@@ -398,45 +405,6 @@ export type Database = {
           },
         ]
       }
-      artist_badges: {
-        Row: {
-          artist_profile_id: string
-          awarded_at: string
-          awarded_by: string | null
-          badge_icon: string | null
-          badge_name: string
-          badge_type: string
-          expires_at: string | null
-          id: string
-          is_active: boolean
-          metadata: Json | null
-        }
-        Insert: {
-          artist_profile_id: string
-          awarded_at?: string
-          awarded_by?: string | null
-          badge_icon?: string | null
-          badge_name: string
-          badge_type: string
-          expires_at?: string | null
-          id?: string
-          is_active?: boolean
-          metadata?: Json | null
-        }
-        Update: {
-          artist_profile_id?: string
-          awarded_at?: string
-          awarded_by?: string | null
-          badge_icon?: string | null
-          badge_name?: string
-          badge_type?: string
-          expires_at?: string | null
-          id?: string
-          is_active?: boolean
-          metadata?: Json | null
-        }
-        Relationships: []
-      }
       artist_evaluations: {
         Row: {
           artist_profile_id: string
@@ -451,6 +419,7 @@ export type Database = {
           vocal_quality: number | null
           vocal_technique: number | null
         }
+        ComputedFields: never
         Insert: {
           artist_profile_id: string
           created_at?: string
@@ -486,6 +455,7 @@ export type Database = {
           id: string
           professional_profile_id: string
         }
+        ComputedFields: never
         Insert: {
           artist_profile_id: string
           created_at?: string
@@ -512,6 +482,7 @@ export type Database = {
           is_profile_photo: boolean | null
           mime_type: string | null
         }
+        ComputedFields: never
         Insert: {
           artist_profile_id: string
           created_at?: string
@@ -574,6 +545,7 @@ export type Database = {
           voice_type: string | null
           website: string | null
         }
+        ComputedFields: never
         Insert: {
           bio?: string | null
           birth_date?: string | null
@@ -656,6 +628,7 @@ export type Database = {
           work_id: string
           years_experience: number | null
         }
+        ComputedFields: never
         Insert: {
           artist_profile_id: string
           created_at?: string
@@ -706,47 +679,6 @@ export type Database = {
           },
         ]
       }
-      artist_unavailabilities: {
-        Row: {
-          artist_profile_id: string
-          created_at: string
-          end_date: string
-          id: string
-          kind: string
-          start_date: string
-          title: string | null
-          updated_at: string
-        }
-        Insert: {
-          artist_profile_id: string
-          created_at?: string
-          end_date: string
-          id?: string
-          kind?: string
-          start_date: string
-          title?: string | null
-          updated_at?: string
-        }
-        Update: {
-          artist_profile_id?: string
-          created_at?: string
-          end_date?: string
-          id?: string
-          kind?: string
-          start_date?: string
-          title?: string | null
-          updated_at?: string
-        }
-        Relationships: [
-          {
-            foreignKeyName: "artist_unavailabilities_artist_profile_id_fkey"
-            columns: ["artist_profile_id"]
-            isOneToOne: false
-            referencedRelation: "artist_profiles"
-            referencedColumns: ["id"]
-          },
-        ]
-      }
       blog_posts: {
         Row: {
           content: string
@@ -767,6 +699,7 @@ export type Database = {
           updated_at: string
           view_count: number | null
         }
+        ComputedFields: never
         Insert: {
           content: string
           created_at?: string
@@ -818,6 +751,7 @@ export type Database = {
           scored_by: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           application_id: string
           comments?: string | null
@@ -862,6 +796,7 @@ export type Database = {
           created_at: string
           id: string
         }
+        ComputedFields: never
         Insert: {
           artist_profile_id: string
           casting_id: string
@@ -903,6 +838,7 @@ export type Database = {
           status: string
           viewed_at: string | null
         }
+        ComputedFields: never
         Insert: {
           artist_profile_id: string
           casting_id: string
@@ -949,42 +885,6 @@ export type Database = {
           },
         ]
       }
-      casting_jury_members: {
-        Row: {
-          casting_id: string
-          created_at: string
-          id: string
-          professional_profile_id: string
-        }
-        Insert: {
-          casting_id: string
-          created_at?: string
-          id?: string
-          professional_profile_id: string
-        }
-        Update: {
-          casting_id?: string
-          created_at?: string
-          id?: string
-          professional_profile_id?: string
-        }
-        Relationships: [
-          {
-            foreignKeyName: "casting_jury_members_casting_id_fkey"
-            columns: ["casting_id"]
-            isOneToOne: false
-            referencedRelation: "castings"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "casting_jury_members_professional_profile_id_fkey"
-            columns: ["professional_profile_id"]
-            isOneToOne: false
-            referencedRelation: "professional_profiles"
-            referencedColumns: ["id"]
-          },
-        ]
-      }
       casting_roles: {
         Row: {
           casting_id: string
@@ -996,6 +896,7 @@ export type Database = {
           role_name: string
           voice_type: string | null
         }
+        ComputedFields: never
         Insert: {
           casting_id: string
           created_at?: string
@@ -1063,6 +964,7 @@ export type Database = {
           venue: string | null
           view_count: number | null
         }
+        ComputedFields: never
         Insert: {
           age_range_max?: number | null
           age_range_min?: number | null
@@ -1173,6 +1075,7 @@ export type Database = {
           portrait_url: string | null
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           biography?: string | null
           birth_year?: number | null
@@ -1212,6 +1115,7 @@ export type Database = {
           professional_profile_id: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           description?: string | null
@@ -1257,6 +1161,7 @@ export type Database = {
           status: Database["public"]["Enums"]["application_status"]
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           applied_at?: string
           artist_profile_id: string
@@ -1296,6 +1201,7 @@ export type Database = {
           name: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           color?: string | null
           created_at?: string
@@ -1326,6 +1232,7 @@ export type Database = {
           response_body: Json | null
           response_status: number | null
         }
+        ComputedFields: never
         Insert: {
           api_key_id?: string | null
           created_at?: string | null
@@ -1379,6 +1286,7 @@ export type Database = {
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           amount_due: number
           amount_paid: number
@@ -1449,6 +1357,7 @@ export type Database = {
           total_duration_minutes: number | null
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           acts_count?: number | null
           catalogue_number?: string | null
@@ -1524,6 +1433,7 @@ export type Database = {
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           attachment_urls?: string[] | null
           content?: string | null
@@ -1554,12 +1464,8 @@ export type Database = {
           id: string
           is_deleted_by_recipient: boolean
           is_deleted_by_sender: boolean
-          is_purged_by_recipient: boolean
-          is_purged_by_sender: boolean
           is_read: boolean
           is_starred: boolean
-          is_starred_by_recipient: boolean
-          is_starred_by_sender: boolean
           read_at: string | null
           recipient_id: string
           reply_to_id: string | null
@@ -1567,6 +1473,7 @@ export type Database = {
           subject: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           attachment_urls?: string[] | null
           content: string
@@ -1574,12 +1481,8 @@ export type Database = {
           id?: string
           is_deleted_by_recipient?: boolean
           is_deleted_by_sender?: boolean
-          is_purged_by_recipient?: boolean
-          is_purged_by_sender?: boolean
           is_read?: boolean
           is_starred?: boolean
-          is_starred_by_recipient?: boolean
-          is_starred_by_sender?: boolean
           read_at?: string | null
           recipient_id: string
           reply_to_id?: string | null
@@ -1594,12 +1497,8 @@ export type Database = {
           id?: string
           is_deleted_by_recipient?: boolean
           is_deleted_by_sender?: boolean
-          is_purged_by_recipient?: boolean
-          is_purged_by_sender?: boolean
           is_read?: boolean
           is_starred?: boolean
-          is_starred_by_recipient?: boolean
-          is_starred_by_sender?: boolean
           read_at?: string | null
           recipient_id?: string
           reply_to_id?: string | null
@@ -1634,6 +1533,7 @@ export type Database = {
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           email_applications?: boolean | null
@@ -1680,6 +1580,7 @@ export type Database = {
           type: Database["public"]["Enums"]["notification_type"]
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           content?: string | null
           created_at?: string
@@ -1716,6 +1617,7 @@ export type Database = {
           user_agent: string | null
           user_id: string | null
         }
+        ComputedFields: never
         Insert: {
           action_type: string
           created_at?: string | null
@@ -1760,6 +1662,7 @@ export type Database = {
           venue: string | null
           work_id: string
         }
+        ComputedFields: never
         Insert: {
           cast_info?: Json | null
           city?: string | null
@@ -1829,6 +1732,7 @@ export type Database = {
           view_count: number | null
           work_id: string | null
         }
+        ComputedFields: never
         Insert: {
           aria_id?: string | null
           conductor?: string | null
@@ -1896,6 +1800,7 @@ export type Database = {
           tenant_id: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -1938,6 +1843,7 @@ export type Database = {
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           amount: number
           created_at?: string
@@ -1979,6 +1885,7 @@ export type Database = {
           updated_at: string
           user_id: string | null
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           current_period_end: string
@@ -2005,128 +1912,6 @@ export type Database = {
         }
         Relationships: []
       }
-      professional_artist_list_items: {
-        Row: {
-          artist_profile_id: string
-          created_at: string
-          id: string
-          list_id: string
-          role_name: string | null
-        }
-        Insert: {
-          artist_profile_id: string
-          created_at?: string
-          id?: string
-          list_id: string
-          role_name?: string | null
-        }
-        Update: {
-          artist_profile_id?: string
-          created_at?: string
-          id?: string
-          list_id?: string
-          role_name?: string | null
-        }
-        Relationships: [
-          {
-            foreignKeyName: "professional_artist_list_items_artist_profile_id_fkey"
-            columns: ["artist_profile_id"]
-            isOneToOne: false
-            referencedRelation: "artist_profiles"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "professional_artist_list_items_list_id_fkey"
-            columns: ["list_id"]
-            isOneToOne: false
-            referencedRelation: "professional_artist_lists"
-            referencedColumns: ["id"]
-          },
-        ]
-      }
-      professional_artist_lists: {
-        Row: {
-          created_at: string
-          description: string | null
-          id: string
-          name: string
-          professional_profile_id: string
-          share_token: string | null
-          updated_at: string
-        }
-        Insert: {
-          created_at?: string
-          description?: string | null
-          id?: string
-          name: string
-          professional_profile_id: string
-          share_token?: string | null
-          updated_at?: string
-        }
-        Update: {
-          created_at?: string
-          description?: string | null
-          id?: string
-          name?: string
-          professional_profile_id?: string
-          share_token?: string | null
-          updated_at?: string
-        }
-        Relationships: [
-          {
-            foreignKeyName: "professional_artist_lists_professional_profile_id_fkey"
-            columns: ["professional_profile_id"]
-            isOneToOne: false
-            referencedRelation: "professional_profiles"
-            referencedColumns: ["id"]
-          },
-        ]
-      }
-      professional_artist_notes: {
-        Row: {
-          artist_profile_id: string
-          created_at: string
-          id: string
-          note: string
-          professional_profile_id: string
-          tags: string[]
-          updated_at: string
-        }
-        Insert: {
-          artist_profile_id: string
-          created_at?: string
-          id?: string
-          note?: string
-          professional_profile_id: string
-          tags?: string[]
-          updated_at?: string
-        }
-        Update: {
-          artist_profile_id?: string
-          created_at?: string
-          id?: string
-          note?: string
-          professional_profile_id?: string
-          tags?: string[]
-          updated_at?: string
-        }
-        Relationships: [
-          {
-            foreignKeyName: "professional_artist_notes_artist_profile_id_fkey"
-            columns: ["artist_profile_id"]
-            isOneToOne: false
-            referencedRelation: "artist_profiles"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "professional_artist_notes_professional_profile_id_fkey"
-            columns: ["professional_profile_id"]
-            isOneToOne: false
-            referencedRelation: "professional_profiles"
-            referencedColumns: ["id"]
-          },
-        ]
-      }
       professional_availability: {
         Row: {
           created_at: string
@@ -2138,6 +1923,7 @@ export type Database = {
           professional_profile_id: string
           start_time: string | null
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           day_of_week: number
@@ -2180,6 +1966,7 @@ export type Database = {
           subject: string
           viewed_at: string | null
         }
+        ComputedFields: never
         Insert: {
           artist_profile_id: string
           created_at?: string
@@ -2255,6 +2042,7 @@ export type Database = {
           venue: string | null
           venue_id: string | null
         }
+        ComputedFields: never
         Insert: {
           address?: string | null
           cancellation_policy?: string | null
@@ -2379,6 +2167,7 @@ export type Database = {
           title: string | null
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           description?: string | null
@@ -2444,6 +2233,7 @@ export type Database = {
           user_id: string
           website: string | null
         }
+        ComputedFields: never
         Insert: {
           bio?: string | null
           company_name?: string | null
@@ -2514,6 +2304,7 @@ export type Database = {
           target_type: string
           voice_types: string[] | null
         }
+        ComputedFields: never
         Insert: {
           age_range_max?: number | null
           age_range_min?: number | null
@@ -2557,6 +2348,7 @@ export type Database = {
           viewed_profile_id: string
           viewer_id: string | null
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -2586,16 +2378,17 @@ export type Database = {
           is_alert_enabled: boolean | null
           name: string
           professional_profile_id: string
-          search_criteria: Json
+          search_criteria: NonNullable<Json>
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
           is_alert_enabled?: boolean | null
           name: string
           professional_profile_id: string
-          search_criteria: Json
+          search_criteria: NonNullable<Json>
           updated_at?: string
         }
         Update: {
@@ -2604,7 +2397,7 @@ export type Database = {
           is_alert_enabled?: boolean | null
           name?: string
           professional_profile_id?: string
-          search_criteria?: Json
+          search_criteria?: NonNullable<Json>
           updated_at?: string
         }
         Relationships: [
@@ -2633,6 +2426,7 @@ export type Database = {
           title: string
           transposed_key: string | null
         }
+        ComputedFields: never
         Insert: {
           aria_id: string
           arrangement_type?: string | null
@@ -2688,6 +2482,7 @@ export type Database = {
           trial_days: number | null
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           description?: string | null
@@ -2733,6 +2528,7 @@ export type Database = {
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           canceled_at?: string | null
           created_at?: string
@@ -2780,6 +2576,7 @@ export type Database = {
           tenant_id: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -2817,6 +2614,7 @@ export type Database = {
           slug: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           domain?: string | null
@@ -2849,6 +2647,7 @@ export type Database = {
           section: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           context?: string | null
           created_at?: string
@@ -2880,6 +2679,7 @@ export type Database = {
           status: string | null
           suggested_text: string
         }
+        ComputedFields: never
         Insert: {
           ai_confidence?: number | null
           context_used?: string | null
@@ -2922,6 +2722,7 @@ export type Database = {
           translated_text: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -2966,6 +2767,7 @@ export type Database = {
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -2998,6 +2800,7 @@ export type Database = {
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -3024,6 +2827,7 @@ export type Database = {
           type: string | null
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           city?: string | null
           country?: string | null
@@ -3058,6 +2862,7 @@ export type Database = {
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           documents?: Json | null
@@ -3097,11 +2902,12 @@ export type Database = {
           id: string
           idempotency_key: string | null
           next_retry_at: string | null
-          payload: Json
+          payload: NonNullable<Json>
           response_body: string | null
           response_code: number | null
           status: string | null
         }
+        ComputedFields: never
         Insert: {
           attempts?: number | null
           created_at?: string | null
@@ -3112,7 +2918,7 @@ export type Database = {
           id?: string
           idempotency_key?: string | null
           next_retry_at?: string | null
-          payload: Json
+          payload: NonNullable<Json>
           response_body?: string | null
           response_code?: number | null
           status?: string | null
@@ -3127,7 +2933,7 @@ export type Database = {
           id?: string
           idempotency_key?: string | null
           next_retry_at?: string | null
-          payload?: Json
+          payload?: NonNullable<Json>
           response_body?: string | null
           response_code?: number | null
           status?: string | null
@@ -3159,6 +2965,7 @@ export type Database = {
           url: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string | null
           description?: string | null
@@ -3216,6 +3023,7 @@ export type Database = {
           voice_type: string | null
           work_id: string
         }
+        ComputedFields: never
         Insert: {
           aria_title?: string | null
           created_at?: string
@@ -3259,17 +3067,14 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
-      get_shared_artist_list: { Args: { p_token: string }; Returns: Json }
-      purge_mail_messages: { Args: { p_ids: string[] }; Returns: number }
-      is_application_juror: { Args: { p_application_id: string }; Returns: boolean }
-      is_casting_juror: { Args: { p_casting_id: string }; Returns: boolean }
-      is_casting_owner: { Args: { p_casting_id: string }; Returns: boolean }
-      is_juror_for_professional: { Args: { p_professional_profile_id: string }; Returns: boolean }
       artist_matches_casting_criteria: {
         Args: { artist_profile_id_param: string; casting_id_param: string }
         Returns: boolean
       }
-      cleanup_expired_idempotency_keys: { Args: never; Returns: undefined }
+      cleanup_expired_idempotency_keys: {
+        Args: Record<PropertyKey, never>
+        Returns: undefined
+      }
       create_notification_system: {
         Args: {
           p_content: string
@@ -3284,7 +3089,7 @@ export type Database = {
         Args: { p_entity_id: string; p_entity_type: string }
         Returns: undefined
       }
-      current_tenant_id: { Args: never; Returns: string }
+      current_tenant_id: { Args: Record<PropertyKey, never>; Returns: string }
       delete_user_completely: {
         Args: { user_id_to_delete: string }
         Returns: boolean
@@ -3301,7 +3106,10 @@ export type Database = {
         Returns: undefined
       }
       is_tenant_admin: { Args: { target_tenant_id: string }; Returns: boolean }
-      reset_rate_limit_windows: { Args: never; Returns: undefined }
+      reset_rate_limit_windows: {
+        Args: Record<PropertyKey, never>
+        Returns: undefined
+      }
       user_can_access_conversation: {
         Args: { conversation_id: string; user_id: string }
         Returns: boolean
