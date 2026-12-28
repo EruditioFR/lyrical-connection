@@ -476,6 +476,7 @@ export type Database = {
           followed_artist_id: string
           follower_artist_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           followed_artist_id: string
@@ -486,7 +487,22 @@ export type Database = {
           followed_artist_id?: string
           follower_artist_id?: string
         }
-        Relationships: []
+        Relationships: [
+          {
+            foreignKeyName: "artist_follows_followed_artist_id_fkey"
+            columns: ["followed_artist_id"]
+            isOneToOne: false
+            referencedRelation: "artist_profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "artist_follows_follower_artist_id_fkey"
+            columns: ["follower_artist_id"]
+            isOneToOne: false
+            referencedRelation: "artist_profiles"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       artist_photos: {
         Row: {
@@ -3304,19 +3320,13 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
-      get_artist_contacts: {
-        Args: { p_artist_ids: string[] }
-        Returns: { artist_profile_id: string; contact_email: string | null; phone: string | null }[]
-      }
-      get_professional_contacts: {
-        Args: { p_professional_ids: string[] }
-        Returns: { professional_profile_id: string; contact_email: string | null; phone: string | null }[]
-      }
-      can_i_message: { Args: { p_recipient: string }; Returns: boolean }
-      is_public_slug_available: { Args: { p_slug: string }; Returns: boolean }
-      resolve_public_artist_page: { Args: { p_slug: string }; Returns: string }
       artist_matches_casting_criteria: {
         Args: { artist_profile_id_param: string; casting_id_param: string }
+        Returns: boolean
+      }
+      can_i_message: { Args: { p_recipient: string }; Returns: boolean }
+      can_send_mail: {
+        Args: { p_recipient: string; p_sender: string }
         Returns: boolean
       }
       cleanup_expired_idempotency_keys: {
@@ -3343,6 +3353,7 @@ export type Database = {
         Returns: boolean
       }
       get_shared_artist_list: { Args: { p_token: string }; Returns: Json }
+      has_active_access: { Args: { p_user_id: string }; Returns: boolean }
       has_role: {
         Args: {
           _role: Database["public"]["Enums"]["user_role"]
@@ -3364,12 +3375,16 @@ export type Database = {
         Args: { p_professional_profile_id: string }
         Returns: boolean
       }
+      is_professional_user: { Args: { p_user_id: string }; Returns: boolean }
+      is_public_slug_available: { Args: { p_slug: string }; Returns: boolean }
+      is_reserved_slug: { Args: { p_slug: string }; Returns: boolean }
       is_tenant_admin: { Args: { target_tenant_id: string }; Returns: boolean }
       purge_mail_messages: { Args: { p_ids: string[] }; Returns: number }
       reset_rate_limit_windows: {
         Args: Record<PropertyKey, never>
         Returns: undefined
       }
+      resolve_public_artist_page: { Args: { p_slug: string }; Returns: string }
       user_can_access_conversation: {
         Args: { conversation_id: string; user_id: string }
         Returns: boolean
