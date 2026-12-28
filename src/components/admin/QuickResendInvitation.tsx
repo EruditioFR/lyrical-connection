@@ -1,102 +1,61 @@
-import React, { useEffect, useState } from 'react';
-import { Button } from '@/components/ui/button';
-import { useToast } from '@/hooks/use-toast';
-import { supabase } from '@/integrations/supabase/client';
-import { Send, Mail, CheckCircle } from 'lucide-react';
+import React, { useMemo, useState } from 'react';
+import { useAdminManagement } from '@/hooks/useAdminManagement';
+import { Label } from '@/components/ui/label';
+import { Input } from '@/components/ui/input';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { ResendInvitation } from './ResendInvitation';
 
+/**
+ * Renvoi d'une invitation de compte. Les adresses viennent des coordonnées protégées
+ * (lisibles par les administrateurs) : aucune donnée personnelle n'est écrite dans le code.
+ */
 export const QuickResendInvitation: React.FC = () => {
-  const [isLoading, setIsLoading] = useState(false);
-  const [sent, setSent] = useState(false);
-  const { toast } = useToast();
+  const { allAccounts, isLoadingAllAccounts } = useAdminManagement();
+  const [selected, setSelected] = useState('');
+  const [email, setEmail] = useState('');
 
-  // Données pour l'invitation à renvoyer
-  const invitationData = {
-    profileId: '6fedd4c9-cabd-406a-b35e-7384a0655fb4',
-    profileType: 'artist' as const,
-    email: 'jbbejot+imostovoi@gmail.com',
-    profileName: 'Ihor Mostovoï'
-  };
-
-  const handleResendInvitation = async () => {
-    setIsLoading(true);
-    
-    try {
-      console.log('Renvoi de l\'invitation pour:', invitationData);
-      
-      const { data, error } = await supabase.functions.invoke('send-account-invitation', {
-        body: {
-          profile_id: invitationData.profileId,
-          profile_type: invitationData.profileType,
-          real_email: invitationData.email
-        }
-      });
-
-      if (error) {
-        console.error('Erreur lors du renvoi de l\'invitation:', error);
-        throw error;
-      }
-
-      console.log('Invitation renvoyée avec succès:', data);
-      
-      setSent(true);
-      toast({
-        title: "✅ Invitation renvoyée",
-        description: `L'invitation a été renvoyée avec succès à ${invitationData.email} pour le profil ${invitationData.profileName}. 
-        ${data?.email_sent ? '📧 Email envoyé avec succès.' : '⚠️ Email non envoyé (voir les logs).'}
-        Lien d'invitation: ${data?.invitation_link || 'Non disponible'}`,
-      });
-
-    } catch (error: any) {
-      console.error('Erreur:', error);
-      toast({
-        title: "❌ Erreur",
-        description: `Impossible de renvoyer l'invitation: ${error.message}`,
-        variant: "destructive",
-      });
-    } finally {
-      setIsLoading(false);
-    }
-  };
+  const accounts = useMemo(() => [
+    ...(allAccounts?.artists ?? []).map(a => ({ key: `artist:${a.id}`, id: a.id, type: 'artist' as const, name: a.stage_name, email: a.contact_email })),
+    ...(allAccounts?.professionals ?? []).map(p => ({ key: `professional:${p.id}`, id: p.id, type: 'professional' as const, name: p.company_name ?? 'Sans nom', email: p.contact_email })),
+  ], [allAccounts]);
+  const account = accounts.find(a => a.key === selected);
 
   return (
-    <div className="flex flex-col gap-6 p-6 max-w-md mx-auto">
-      <div className="flex items-center gap-3 mb-4">
-        <Mail className="w-6 h-6 text-primary" />
-        <h2 className="text-xl font-semibold">Renvoyer une invitation</h2>
+    <div className="max-w-xl space-y-6 p-6">
+      <div>
+        <h2 className="text-2xl font-serif">Renvoyer une invitation</h2>
+        <p className="text-muted-foreground mt-1">Choisissez le profil, vérifiez l'adresse, puis envoyez.</p>
       </div>
-      
-      <div className="bg-secondary/20 p-4 rounded-lg">
-        <h3 className="font-medium mb-2">Détails de l'invitation</h3>
-        <div className="space-y-1 text-sm text-muted-foreground">
-          <p><strong>Profil:</strong> {invitationData.profileName}</p>
-          <p><strong>Type:</strong> Artiste</p>
-          <p><strong>Email:</strong> {invitationData.email}</p>
-        </div>
+      <div className="space-y-2">
+        <Label htmlFor="invitation-profile">Profil</Label>
+        <Select
+          value={selected}
+          onValueChange={(value) => {
+            setSelected(value);
+            setEmail(accounts.find(a => a.key === value)?.email ?? '');
+          }}
+          disabled={isLoadingAllAccounts}
+        >
+          <SelectTrigger id="invitation-profile">
+            <SelectValue placeholder={isLoadingAllAccounts ? 'Chargement…' : 'Choisir un profil'} />
+          </SelectTrigger>
+          <SelectContent>
+            {accounts.map(a => (
+              <SelectItem key={a.key} value={a.key}>
+                {a.name} · {a.type === 'artist' ? 'chanteur' : 'professionnel'}
+              </SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
       </div>
-      
-      <Button 
-        onClick={handleResendInvitation}
-        disabled={isLoading || sent}
-        size="lg"
-        className="w-full"
-      >
-        {sent ? (
-          <>
-            <CheckCircle className="w-4 h-4 mr-2" />
-            Invitation envoyée
-          </>
-        ) : (
-          <>
-            <Send className="w-4 h-4 mr-2" />
-            {isLoading ? 'Envoi en cours...' : 'Renvoyer l\'invitation'}
-          </>
-        )}
-      </Button>
-
-      {sent && (
-        <div className="text-sm text-center text-muted-foreground">
-          ✅ L'invitation a été renvoyée avec succès !
-        </div>
+      {account && (
+        <>
+          <div className="space-y-2">
+            <Label htmlFor="invitation-email">Adresse e-mail</Label>
+            <Input id="invitation-email" type="email" value={email} onChange={(e) => setEmail(e.target.value)} />
+          </div>
+          {email.includes("@") && <ResendInvitation profileId={account.id} profileType={account.type} email={email.trim()} profileName={account.name} />}
+        </>
       )}
     </div>
   );
