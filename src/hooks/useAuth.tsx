@@ -2,7 +2,6 @@
 import { useState, useEffect, createContext, useContext } from 'react';
 import { User, Session } from '@supabase/supabase-js';
 import { supabase } from '@/integrations/supabase/client';
-import { isTestModeAccount } from '@/lib/testMode';
 
 interface AuthContextType {
   user: User | null;
@@ -137,9 +136,14 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
     try {
       console.log('=== VÉRIFICATION ABONNEMENT ===');
       
-      // Mode test : réservé au compte administrateur désigné (src/lib/testMode.ts)
-      if (isTestModeAccount(user)) {
-        console.log('Mode test (compte administrateur) : abonnement considéré comme actif');
+      // Administrateurs : accès complet sans abonnement (même règle que la base, has_active_access)
+      const { data: adminRole } = await supabase
+        .from('user_roles')
+        .select('role')
+        .eq('user_id', user.id)
+        .eq('role', 'admin')
+        .maybeSingle();
+      if (adminRole) {
         setHasActiveSubscription(true);
         setSubscriptionLoading(false);
         setIsAccountActive(true);

@@ -7,7 +7,6 @@ import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { CreditCard, Clock } from 'lucide-react';
 import { supabase } from '@/integrations/supabase/client';
-import { isTestModeAccount } from '@/lib/testMode';
 
 interface SubscriptionGuardProps {
   children: React.ReactNode;
@@ -23,14 +22,6 @@ export const SubscriptionGuard = ({ children, allowArtists = false }: Subscripti
   const navigate = useNavigate();
 
   useEffect(() => {
-    const isTestMode = isTestModeAccount(user);
-    
-    // En mode test, ne pas bloquer l'accès
-    if (isTestMode && user) {
-      console.log('Mode test (compte administrateur) : accès sans vérification d\'abonnement');
-      return;
-    }
-    
     if (!loading && !subscriptionLoading && !rolesLoading && !userTypeLoading && user && !hasActiveSubscription && !isAdmin && !artistPasses) {
       console.log('SubscriptionGuard: Vérification abonnement...');
       console.log('État actuel:', { 
@@ -44,7 +35,7 @@ export const SubscriptionGuard = ({ children, allowArtists = false }: Subscripti
       
       // Délai plus long avant redirection pour laisser le temps aux abonnements test de se charger
       const timer = setTimeout(() => {
-        if (!hasActiveSubscription && !isAdmin && !isTestMode) {
+        if (!hasActiveSubscription && !isAdmin) {
           console.log('Redirection vers /pricing après vérification finale');
           navigate('/pricing?source=required');
         }
@@ -69,18 +60,9 @@ export const SubscriptionGuard = ({ children, allowArtists = false }: Subscripti
     return null; // AuthGuard will handle this
   }
 
-  // Les administrateurs ont accès à tout sans abonnement ; les chanteurs aux pages du réseau
+  // Les administrateurs (rôle « admin » en base) ont accès à tout sans abonnement ; les chanteurs aux pages du réseau
   if (isAdmin || artistPasses) {
     console.log('SubscriptionGuard: Accès admin autorisé sans abonnement');
-    return <>{children}</>;
-  }
-
-  // Mode test : réservé au compte administrateur désigné (src/lib/testMode.ts)
-  const isTestMode = isTestModeAccount(user);
-
-  // En mode test, toujours autoriser l'accès
-  if (isTestMode) {
-    console.log('Mode test (compte administrateur) : accès autorisé');
     return <>{children}</>;
   }
 
