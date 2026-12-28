@@ -58,7 +58,8 @@ AS $$
       )
       OR EXISTS (
         SELECT 1 FROM event_applications ea
-        JOIN professional_profiles pp ON pp.id = ea.professional_profile_id
+        JOIN professional_events pe ON pe.id = ea.event_id
+        JOIN professional_profiles pp ON pp.id = pe.professional_profile_id
         WHERE ea.artist_profile_id = a.id AND pp.user_id = auth.uid()
       )
     );
