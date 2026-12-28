@@ -3352,6 +3352,22 @@ export type Database = {
         Args: { user_id_to_delete: string }
         Returns: boolean
       }
+      get_artist_contacts: {
+        Args: { p_artist_ids: string[] }
+        Returns: {
+          artist_profile_id: string
+          contact_email: string
+          phone: string
+        }[]
+      }
+      get_professional_contacts: {
+        Args: { p_professional_ids: string[] }
+        Returns: {
+          contact_email: string
+          phone: string
+          professional_profile_id: string
+        }[]
+      }
       get_shared_artist_list: { Args: { p_token: string }; Returns: Json }
       has_active_access: { Args: { p_user_id: string }; Returns: boolean }
       has_role: {
