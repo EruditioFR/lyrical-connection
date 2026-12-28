@@ -10,6 +10,9 @@ INSERT INTO subscriptions (user_id,status) VALUES ('20000000-0000-0000-0000-0000
 INSERT INTO user_roles VALUES ('30000000-0000-0000-0000-000000000001','admin');
 INSERT INTO castings (id,professional_profile_id,title) VALUES ('c0000000-0000-0000-0000-000000000001','b0000000-0000-0000-0000-000000000002','Carmen');
 INSERT INTO applications (casting_id,artist_profile_id) VALUES ('c0000000-0000-0000-0000-000000000001','a0000000-0000-0000-0000-000000000001');
+-- A2 s'inscrit à un événement organisé par P1 (lien organisateur : professional_events)
+INSERT INTO professional_events (id,professional_profile_id,title) VALUES ('e0000000-0000-0000-0000-000000000001','b0000000-0000-0000-0000-000000000001','Masterclass');
+INSERT INTO event_applications (event_id,artist_profile_id) VALUES ('e0000000-0000-0000-0000-000000000001','a0000000-0000-0000-0000-000000000002');
 CREATE FUNCTION t_q(u text, q text) RETURNS text LANGUAGE plpgsql AS $$
 DECLARE r text; BEGIN PERFORM set_config('test.uid', coalesce(u,''), true);
   EXECUTE q INTO r; RETURN coalesce(r,'(vide)');
@@ -28,6 +31,7 @@ SELECT 'membre lit l''e-mail directement (attendu refusé)' t, t_q('10000000-000
 SELECT 'chanteur A2 : coordonnées de A1 (attendu vide)' t, t_q('10000000-0000-0000-0000-000000000002', 'SELECT string_agg(contact_email, '','') FROM get_artist_contacts(ARRAY[''a0000000-0000-0000-0000-000000000001'']::uuid[])');
 SELECT 'chanteur A1 : ses propres coordonnées (attendu a1)' t, t_q('10000000-0000-0000-0000-000000000001', 'SELECT string_agg(contact_email, '','') FROM get_artist_contacts(ARRAY[''a0000000-0000-0000-0000-000000000001'',''a0000000-0000-0000-0000-000000000002'']::uuid[])');
 SELECT 'pro P2 (candidature reçue de A1) : A1 et A2 (attendu a1 seul)' t, t_q('20000000-0000-0000-0000-000000000002', 'SELECT string_agg(contact_email, '','') FROM get_artist_contacts(ARRAY[''a0000000-0000-0000-0000-000000000001'',''a0000000-0000-0000-0000-000000000002'']::uuid[])');
+SELECT 'pro P1 organisateur : inscrit A2, pas A1 (attendu a2 seul)' t, t_q('20000000-0000-0000-0000-000000000001', 'SELECT string_agg(contact_email, '','') FROM get_artist_contacts(ARRAY[''a0000000-0000-0000-0000-000000000001'',''a0000000-0000-0000-0000-000000000002'']::uuid[])');
 SELECT 'pro P1 sans candidature : A1 (attendu vide)' t, t_q('20000000-0000-0000-0000-000000000001', 'SELECT string_agg(contact_email, '','') FROM get_artist_contacts(ARRAY[''a0000000-0000-0000-0000-000000000001'']::uuid[])');
 SELECT 'admin : A1 et A2 (attendu les deux)' t, t_q('30000000-0000-0000-0000-000000000001', 'SELECT string_agg(contact_email, '','' ORDER BY contact_email) FROM get_artist_contacts(ARRAY[''a0000000-0000-0000-0000-000000000001'',''a0000000-0000-0000-0000-000000000002'']::uuid[])');
 SELECT 'chanteur gratuit : contact du pro P2 (attendu vide)' t, t_q('10000000-0000-0000-0000-000000000002', 'SELECT string_agg(contact_email, '','') FROM get_professional_contacts(ARRAY[''b0000000-0000-0000-0000-000000000002'']::uuid[])');

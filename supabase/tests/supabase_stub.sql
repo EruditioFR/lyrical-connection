@@ -12,7 +12,8 @@ CREATE TABLE public.artist_profiles (id uuid primary key default gen_random_uuid
 CREATE TABLE public.professional_profiles (id uuid primary key default gen_random_uuid(), user_id uuid, company_name text, professional_role professional_role, is_active boolean default true, is_free_account boolean default false, created_by_admin uuid, public_visibility_premium boolean default false, premium_subscription_end timestamptz, contact_email text, phone text, location text);
 CREATE TABLE public.castings (id uuid primary key default gen_random_uuid(), professional_profile_id uuid, title text);
 CREATE TABLE public.applications (id uuid primary key default gen_random_uuid(), casting_id uuid, artist_profile_id uuid);
-CREATE TABLE public.event_applications (id uuid primary key default gen_random_uuid(), event_id uuid, artist_profile_id uuid, professional_profile_id uuid);
+CREATE TABLE public.professional_events (id uuid primary key default gen_random_uuid(), professional_profile_id uuid, title text);
+CREATE TABLE public.event_applications (id uuid primary key default gen_random_uuid(), event_id uuid, artist_profile_id uuid);
 CREATE TABLE public.mail_messages (id uuid primary key default gen_random_uuid(), sender_id uuid, recipient_id uuid, subject text, content text);
 ALTER TABLE public.artist_profiles ENABLE ROW LEVEL SECURITY;
 CREATE POLICY sel ON public.artist_profiles FOR SELECT USING (true);
