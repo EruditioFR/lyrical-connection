@@ -407,7 +407,7 @@ Deno.serve(async (req) => {
         }
 
       } catch (rowError) {
-        result.errors.push(`Row ${i + 1}: ${rowError.message}`);
+        result.errors.push(`Row ${i + 1}: ${(rowError instanceof Error ? rowError.message : String(rowError))}`);
       }
     }
 
@@ -431,8 +431,8 @@ Deno.serve(async (req) => {
     const result: ImportResult = {
       success: false,
       imported: { composers: 0, works: 0, roles: 0, arias: 0 },
-      errors: [error.message],
-      message: `Erreur lors de l'import: ${error.message}`
+      errors: [(error instanceof Error ? error.message : String(error))],
+      message: `Erreur lors de l'import: ${(error instanceof Error ? error.message : String(error))}`
     };
 
     return new Response(JSON.stringify(result), {

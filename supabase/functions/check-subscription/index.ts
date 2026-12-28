@@ -67,7 +67,7 @@ serve(async (req) => {
       limit: 10, // Get more subscriptions to find any test ones
     });
 
-    logStep("Found subscriptions", { count: subscriptions.data.length, subscriptions: subscriptions.data.map(s => ({ id: s.id, status: s.status })) });
+    logStep("Found subscriptions", { count: subscriptions.data.length, subscriptions: subscriptions.data.map((s: any) => ({ id: s.id, status: s.status })) });
 
     let subscriptionData = null;
     if (subscriptions.data.length > 0) {
@@ -134,7 +134,7 @@ serve(async (req) => {
               }
             }
           } catch (stripeError) {
-            logStep("Error retrieving price details from Stripe", { error: stripeError.message });
+            logStep("Error retrieving price details from Stripe", { error: (stripeError instanceof Error ? stripeError.message : String(stripeError)) });
           }
           
           // Final fallback to default plan

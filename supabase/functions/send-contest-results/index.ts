@@ -196,7 +196,7 @@ const handler = async (req: Request): Promise<Response> => {
       } catch (err) {
         console.error(`Exception sending to ${artist.contact_email}:`, err);
         results.failed++;
-        results.errors.push(`Exception for ${artist.stage_name}: ${err.message}`);
+        results.errors.push(`Exception for ${artist.stage_name}: ${err instanceof Error ? err.message : String(err)}`);
       }
     }
 
@@ -209,7 +209,7 @@ const handler = async (req: Request): Promise<Response> => {
   } catch (error) {
     console.error("Error in send-contest-results:", error);
     return new Response(
-      JSON.stringify({ error: error.message }),
+      JSON.stringify({ error: error instanceof Error ? error.message : String(error) }),
       { status: 500, headers: { "Content-Type": "application/json", ...corsHeaders } }
     );
   }

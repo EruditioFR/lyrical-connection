@@ -122,7 +122,7 @@ serve(async (req) => {
       } catch (stripeError) {
         logStep("ERROR with Stripe subscription", { 
           subscriptionId: sub.stripe_subscription_id, 
-          error: stripeError.message 
+          error: (stripeError instanceof Error ? stripeError.message : String(stripeError)) 
         });
         
         // If subscription not found in Stripe, mark as expired

@@ -68,7 +68,7 @@ serve(async (req) => {
     logStep("Retrieved invoices from Stripe", { count: stripeInvoices.data.length });
 
     // Sync invoices to database
-    const invoicePromises = stripeInvoices.data.map(async (invoice) => {
+    const invoicePromises = stripeInvoices.data.map(async (invoice: any) => {
       const invoiceData = {
         user_id: user.id,
         stripe_invoice_id: invoice.id,

@@ -137,7 +137,7 @@ serve(async (req) => {
       // Add premium visibility as an additional line item to existing subscription
       subscription = await stripe.subscriptions.update(subscriptionToModify.id, {
         items: [
-          ...subscriptionToModify.items.data.map(item => ({ id: item.id })),
+          ...subscriptionToModify.items.data.map((item: any) => ({ id: item.id })),
           {
             price: premiumPrice.id
           }
