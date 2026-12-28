@@ -106,7 +106,7 @@ serve(async (req) => {
           errors.push(`Composer ${composer.name}: ${error.message}`);
         }
       } catch (err) {
-        errors.push(`Composer ${composer.name}: ${err.message}`);
+        errors.push(`Composer ${composer.name}: ${(err instanceof Error ? err.message : String(err))}`);
       }
     }
 
@@ -170,7 +170,7 @@ serve(async (req) => {
           errors.push(`Work ${work.title}: Composer not found`);
         }
       } catch (err) {
-        errors.push(`Work ${work.title}: ${err.message}`);
+        errors.push(`Work ${work.title}: ${(err instanceof Error ? err.message : String(err))}`);
       }
     }
 
@@ -195,7 +195,7 @@ serve(async (req) => {
   } catch (error) {
     console.error('Error in fetch-opera-api-data:', error);
     return new Response(JSON.stringify({ 
-      error: error.message,
+      error: (error instanceof Error ? error.message : String(error)),
       success: false 
     }), {
       status: 500,

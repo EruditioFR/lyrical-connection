@@ -88,7 +88,7 @@ serve(async (req) => {
               }
             }
           } catch (error) {
-            errors.push(`Composer ${composer.name}: ${error.message}`);
+            errors.push(`Composer ${composer.name}: ${(error instanceof Error ? error.message : String(error))}`);
           }
         }
       }
@@ -196,7 +196,7 @@ serve(async (req) => {
           }
         } catch (error) {
           console.error(`Error processing work ${work.title}:`, error);
-          errors.push(`Work ${work.title}: ${error.message}`);
+          errors.push(`Work ${work.title}: ${(error instanceof Error ? error.message : String(error))}`);
         }
       }
     }
@@ -214,7 +214,7 @@ serve(async (req) => {
     console.error('Import error:', error);
     return new Response(JSON.stringify({
       success: false,
-      error: error.message
+      error: (error instanceof Error ? error.message : String(error))
     }), {
       status: 500,
       headers: { ...corsHeaders, 'Content-Type': 'application/json' },

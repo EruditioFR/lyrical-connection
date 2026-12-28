@@ -119,7 +119,7 @@ serve(async (req) => {
 
         works.push(work);
       } catch (error) {
-        errors.push(`Ligne ${i + 1}: Erreur de parsing - ${error.message}`);
+        errors.push(`Ligne ${i + 1}: Erreur de parsing - ${(error instanceof Error ? error.message : String(error))}`);
       }
     }
 
@@ -185,7 +185,7 @@ serve(async (req) => {
         }
       } catch (error) {
         console.error(`Error processing work ${work.title}:`, error);
-        errors.push(`Erreur lors du traitement de "${work.title}": ${error.message}`);
+        errors.push(`Erreur lors du traitement de "${work.title}": ${(error instanceof Error ? error.message : String(error))}`);
       }
     }
 
@@ -208,8 +208,8 @@ serve(async (req) => {
     const result: ImportResult = {
       success: false,
       imported: 0,
-      errors: [error.message],
-      message: `Erreur lors de l'import CSV: ${error.message}`,
+      errors: [(error instanceof Error ? error.message : String(error))],
+      message: `Erreur lors de l'import CSV: ${(error instanceof Error ? error.message : String(error))}`,
     };
 
     return new Response(JSON.stringify(result), {

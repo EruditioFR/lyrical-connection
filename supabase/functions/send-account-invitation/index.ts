@@ -202,17 +202,17 @@ serve(async (req) => {
       
     } catch (emailError) {
       console.error(`[EMAIL-${emailId}] Mailjet Email Error:`, {
-        error_name: emailError.name,
-        error_message: emailError.message,
-        error_stack: emailError.stack
+        error_name: emailError instanceof Error ? emailError.name : String(emailError),
+        error_message: (emailError instanceof Error ? emailError.message : String(emailError)),
+        error_stack: emailError instanceof Error ? emailError.stack : undefined
       });
       
       // Diagnostic spécifique selon le type d'erreur
-      if (emailError.message?.includes('MAILJET_API_KEY')) {
+      if ((emailError instanceof Error ? emailError.message : String(emailError))?.includes('MAILJET_API_KEY')) {
         console.error(`[EMAIL-${emailId}] Configuration error - Set MAILJET_API_KEY and MAILJET_SECRET_KEY environment variables`);
-      } else if (emailError.message?.includes('fetch')) {
+      } else if ((emailError instanceof Error ? emailError.message : String(emailError))?.includes('fetch')) {
         console.error(`[EMAIL-${emailId}] Network error - Check Mailjet API availability`);
-      } else if (emailError.message?.includes('Mailjet API error')) {
+      } else if ((emailError instanceof Error ? emailError.message : String(emailError))?.includes('Mailjet API error')) {
         console.error(`[EMAIL-${emailId}] Mailjet API returned an error - Check API credentials and limits`);
       }
       
@@ -242,7 +242,7 @@ serve(async (req) => {
   } catch (error) {
     console.error('Error in send-account-invitation function:', error);
     return new Response(
-      JSON.stringify({ error: error.message }),
+      JSON.stringify({ error: (error instanceof Error ? error.message : String(error)) }),
       { 
         status: 500,
         headers: { 
