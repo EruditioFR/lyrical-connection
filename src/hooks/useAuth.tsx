@@ -2,6 +2,7 @@
 import { useState, useEffect, createContext, useContext } from 'react';
 import { User, Session } from '@supabase/supabase-js';
 import { supabase } from '@/integrations/supabase/client';
+import { isTestModeAccount } from '@/lib/testMode';
 
 interface AuthContextType {
   user: User | null;
@@ -136,13 +137,9 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
     try {
       console.log('=== VÉRIFICATION ABONNEMENT ===');
       
-      // FORCE ABONNEMENT ACTIF POUR LES TESTS - À SUPPRIMER EN PRODUCTION
-      const isTestMode = window.location.hostname === 'localhost' || 
-                        window.location.hostname.includes('lovable') || 
-                        window.location.hostname.includes('preview');
-      
-      if (isTestMode) {
-        console.log('🔥 MODE TEST DÉTECTÉ - FORÇAGE ABONNEMENT ACTIF');
+      // Mode test : réservé au compte administrateur désigné (src/lib/testMode.ts)
+      if (isTestModeAccount(user)) {
+        console.log('Mode test (compte administrateur) : abonnement considéré comme actif');
         setHasActiveSubscription(true);
         setSubscriptionLoading(false);
         setIsAccountActive(true);

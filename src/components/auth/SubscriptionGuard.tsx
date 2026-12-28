@@ -7,6 +7,7 @@ import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { CreditCard, Clock } from 'lucide-react';
 import { supabase } from '@/integrations/supabase/client';
+import { isTestModeAccount } from '@/lib/testMode';
 
 interface SubscriptionGuardProps {
   children: React.ReactNode;
@@ -22,13 +23,11 @@ export const SubscriptionGuard = ({ children, allowArtists = false }: Subscripti
   const navigate = useNavigate();
 
   useEffect(() => {
-    const isTestMode = window.location.hostname === 'localhost' || 
-                      window.location.hostname.includes('lovable') || 
-                      window.location.hostname.includes('preview');
+    const isTestMode = isTestModeAccount(user);
     
     // En mode test, ne pas bloquer l'accès
     if (isTestMode && user) {
-      console.log('🔥 MODE TEST DÉTECTÉ - ACCÈS AUTORISÉ SANS VÉRIFICATION ABONNEMENT');
+      console.log('Mode test (compte administrateur) : accès sans vérification d\'abonnement');
       return;
     }
     
@@ -76,14 +75,12 @@ export const SubscriptionGuard = ({ children, allowArtists = false }: Subscripti
     return <>{children}</>;
   }
 
-  // Vérifier le mode test
-  const isTestMode = window.location.hostname === 'localhost' || 
-                    window.location.hostname.includes('lovable') || 
-                    window.location.hostname.includes('preview');
+  // Mode test : réservé au compte administrateur désigné (src/lib/testMode.ts)
+  const isTestMode = isTestModeAccount(user);
 
   // En mode test, toujours autoriser l'accès
   if (isTestMode) {
-    console.log('🔥 MODE TEST - ACCÈS AUTORISÉ');
+    console.log('Mode test (compte administrateur) : accès autorisé');
     return <>{children}</>;
   }
 
