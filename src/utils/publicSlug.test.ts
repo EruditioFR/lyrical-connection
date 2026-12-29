@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { readFileSync } from 'node:fs';
+import { readFileSync, readdirSync } from 'node:fs';
 import { normalizeSlug, normalizeSlugInput, slugProblem, suggestSlugs, RESERVED_SLUGS } from './publicSlug';
 
 describe('adresse personnelle', () => {
@@ -36,8 +36,15 @@ describe('adresse personnelle', () => {
   });
 
   it('garde la même liste que la base de données', () => {
-    const sql = readFileSync('supabase/migrations/20261227100000_artist_network_public_pages.sql', 'utf8');
-    const block = sql.slice(sql.indexOf('is_reserved_slug(p_slug TEXT)'), sql.indexOf(']);'));
+    // la définition la plus récente de public.is_reserved_slug fait foi
+    const latest = readdirSync('supabase/migrations')
+      .filter(f => f.endsWith('.sql'))
+      .sort()
+      .map(f => readFileSync(`supabase/migrations/${f}`, 'utf8'))
+      .filter(sql => sql.includes('FUNCTION public.is_reserved_slug(p_slug TEXT)'))
+      .pop() as string;
+    const from = latest.indexOf('is_reserved_slug(p_slug TEXT)');
+    const block = latest.slice(from, latest.indexOf(']);', from));
     const inSql = [...block.matchAll(/'([a-z0-9-]+)'/g)].map(m => m[1]);
     expect([...inSql].sort()).toEqual([...RESERVED_SLUGS].sort());
   });

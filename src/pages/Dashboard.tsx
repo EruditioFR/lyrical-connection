@@ -3,6 +3,7 @@ import Layout from '@/components/layout/Layout';
 import ProfessionalDashboard from '@/components/dashboard/ProfessionalDashboard';
 import AnalyticsDashboard from '@/components/dashboard/AnalyticsDashboard';
 import SumiJoBanner from '@/components/dashboard/SumiJoBanner';
+import { CareerPanel } from '@/components/career/CareerPanel';
 import { useAuth } from '@/hooks/useAuth';
 import { useUserType } from '@/hooks/useUserType';
 import { Link } from 'react-router-dom';
@@ -64,8 +65,9 @@ const Dashboard = () => {
             <header>
               <Eyebrow className="mb-3">Tableau de bord</Eyebrow>
               <h1 className="text-3xl md:text-4xl font-serif">{artistProfile?.stage_name || 'Votre profil'}</h1>
-              <p className="mt-2 text-muted-foreground">Qui consulte votre profil, et quand.</p>
+              <p className="mt-2 text-muted-foreground">Votre carrière, et qui consulte votre profil.</p>
             </header>
+            {artistProfile?.id && <CareerPanel artistProfileId={artistProfile.id} />}
             <AnalyticsDashboard profileType="artist" />
           </div>
         ) : (

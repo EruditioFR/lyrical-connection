@@ -40,6 +40,7 @@ import ArtistBadges from '@/components/profile/ArtistBadges';
 import JuryEvaluationPanel from '@/components/jury/JuryEvaluationPanel';
 import ProfessionalArtistTools from '@/components/professional/ProfessionalArtistTools';
 import AvailabilityTab from '@/components/profile/AvailabilityTab';
+import { PublicEngagements } from '@/components/career/PublicEngagements';
 import { useArtistFollow } from '@/hooks/useArtistFollow';
 import { ARTIST_PROFILE_COLUMNS } from '@/lib/profileColumns';
 
@@ -404,6 +405,11 @@ const ArtistProfile = () => {
               <AvailabilityTab artistProfileId={profile.id} readOnly />
             </div>
           )}
+
+          {/* Agenda et parcours publics (masqués s'il n'y a aucun engagement public) */}
+          <div className="mb-8">
+            <PublicEngagements artistProfileId={profile.id} variant="profile" />
+          </div>
 
           {/* Médias de l'artiste */}
           {id && (

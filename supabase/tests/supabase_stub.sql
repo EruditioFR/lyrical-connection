@@ -15,6 +15,13 @@ CREATE TABLE public.applications (id uuid primary key default gen_random_uuid(),
 CREATE TABLE public.professional_events (id uuid primary key default gen_random_uuid(), professional_profile_id uuid, title text);
 CREATE TABLE public.event_applications (id uuid primary key default gen_random_uuid(), event_id uuid, artist_profile_id uuid);
 CREATE TABLE public.mail_messages (id uuid primary key default gen_random_uuid(), sender_id uuid, recipient_id uuid, subject text, content text);
+CREATE TABLE public.lyrical_works (id uuid primary key default gen_random_uuid(), title text, composer text);
+CREATE FUNCTION public.update_updated_at_column() RETURNS trigger LANGUAGE plpgsql AS $$ BEGIN NEW.updated_at = now(); RETURN NEW; END $$;
+-- Agenda (migration 20261027100000, règles identiques)
+CREATE TABLE public.artist_unavailabilities (id uuid primary key default gen_random_uuid(), artist_profile_id uuid not null references public.artist_profiles(id) on delete cascade, start_date date not null, end_date date not null, kind text not null default 'indisponible' check (kind in ('engagement','indisponible')), title text, created_at timestamptz not null default now(), updated_at timestamptz not null default now(), check (end_date >= start_date));
+ALTER TABLE public.artist_unavailabilities ENABLE ROW LEVEL SECURITY;
+CREATE POLICY usel ON public.artist_unavailabilities FOR SELECT USING (auth.uid() IS NOT NULL);
+CREATE POLICY uall ON public.artist_unavailabilities FOR ALL USING (EXISTS (SELECT 1 FROM artist_profiles WHERE artist_profiles.id = artist_unavailabilities.artist_profile_id AND artist_profiles.user_id = auth.uid())) WITH CHECK (EXISTS (SELECT 1 FROM artist_profiles WHERE artist_profiles.id = artist_unavailabilities.artist_profile_id AND artist_profiles.user_id = auth.uid()));
 ALTER TABLE public.artist_profiles ENABLE ROW LEVEL SECURITY;
 CREATE POLICY sel ON public.artist_profiles FOR SELECT USING (true);
 CREATE POLICY upd ON public.artist_profiles FOR UPDATE USING (user_id = auth.uid());
