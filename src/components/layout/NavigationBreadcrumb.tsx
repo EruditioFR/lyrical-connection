@@ -64,6 +64,7 @@ const NavigationBreadcrumb: React.FC<NavigationBreadcrumbProps> = ({ customTitle
       'seance': 'Séance d\'audition',
       // Segments des routes réellement déclarées (AppRouter)
       'mes-candidatures': 'Mes candidatures',
+      'carriere': 'Ma carrière',
       'candidatures-reçues': 'Candidatures reçues',
       'mentions-legales': 'Mentions légales',
       'politique-confidentialite': 'Politique de confidentialité',

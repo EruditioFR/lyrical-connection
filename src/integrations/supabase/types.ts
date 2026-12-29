@@ -405,6 +405,186 @@ export type Database = {
           },
         ]
       }
+      artist_auditions: {
+        Row: {
+          application_id: string | null
+          artist_profile_id: string
+          audition_date: string
+          city: string | null
+          contact_name: string | null
+          created_at: string
+          engagement_id: string | null
+          feedback: string | null
+          follow_up_on: string | null
+          id: string
+          kind: string
+          organisation: string
+          outcome: string
+          pieces: string | null
+          professional_profile_id: string | null
+          updated_at: string
+        }
+        Insert: {
+          application_id?: string | null
+          artist_profile_id: string
+          audition_date: string
+          city?: string | null
+          contact_name?: string | null
+          created_at?: string
+          engagement_id?: string | null
+          feedback?: string | null
+          follow_up_on?: string | null
+          id?: string
+          kind?: string
+          organisation: string
+          outcome?: string
+          pieces?: string | null
+          professional_profile_id?: string | null
+          updated_at?: string
+        }
+        Update: {
+          application_id?: string | null
+          artist_profile_id?: string
+          audition_date?: string
+          city?: string | null
+          contact_name?: string | null
+          created_at?: string
+          engagement_id?: string | null
+          feedback?: string | null
+          follow_up_on?: string | null
+          id?: string
+          kind?: string
+          organisation?: string
+          outcome?: string
+          pieces?: string | null
+          professional_profile_id?: string | null
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "artist_auditions_application_id_fkey"
+            columns: ["application_id"]
+            isOneToOne: false
+            referencedRelation: "applications"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "artist_auditions_artist_profile_id_fkey"
+            columns: ["artist_profile_id"]
+            isOneToOne: false
+            referencedRelation: "artist_profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "artist_auditions_engagement_id_fkey"
+            columns: ["engagement_id"]
+            isOneToOne: false
+            referencedRelation: "artist_engagements"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "artist_auditions_professional_profile_id_fkey"
+            columns: ["professional_profile_id"]
+            isOneToOne: false
+            referencedRelation: "professional_profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      artist_engagements: {
+        Row: {
+          artist_profile_id: string
+          blocks_calendar: boolean
+          company: string | null
+          conductor: string | null
+          country: string | null
+          city: string | null
+          created_at: string
+          director: string | null
+          end_date: string
+          id: string
+          is_public: boolean
+          kind: string
+          link_url: string | null
+          role_name: string | null
+          start_date: string
+          status: string
+          title: string
+          unavailability_id: string | null
+          updated_at: string
+          venue: string | null
+          work_id: string | null
+        }
+        Insert: {
+          artist_profile_id: string
+          blocks_calendar?: boolean
+          company?: string | null
+          conductor?: string | null
+          country?: string | null
+          city?: string | null
+          created_at?: string
+          director?: string | null
+          end_date: string
+          id?: string
+          is_public?: boolean
+          kind?: string
+          link_url?: string | null
+          role_name?: string | null
+          start_date: string
+          status?: string
+          title: string
+          unavailability_id?: string | null
+          updated_at?: string
+          venue?: string | null
+          work_id?: string | null
+        }
+        Update: {
+          artist_profile_id?: string
+          blocks_calendar?: boolean
+          company?: string | null
+          conductor?: string | null
+          country?: string | null
+          city?: string | null
+          created_at?: string
+          director?: string | null
+          end_date?: string
+          id?: string
+          is_public?: boolean
+          kind?: string
+          link_url?: string | null
+          role_name?: string | null
+          start_date?: string
+          status?: string
+          title?: string
+          unavailability_id?: string | null
+          updated_at?: string
+          venue?: string | null
+          work_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "artist_engagements_artist_profile_id_fkey"
+            columns: ["artist_profile_id"]
+            isOneToOne: false
+            referencedRelation: "artist_profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "artist_engagements_unavailability_id_fkey"
+            columns: ["unavailability_id"]
+            isOneToOne: false
+            referencedRelation: "artist_unavailabilities"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "artist_engagements_work_id_fkey"
+            columns: ["work_id"]
+            isOneToOne: false
+            referencedRelation: "lyrical_works"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       artist_evaluations: {
         Row: {
           artist_profile_id: string

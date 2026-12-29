@@ -9,6 +9,7 @@ import Index from '@/pages/Index';
 import Features from '@/pages/Features';
 import Auth from '@/pages/Auth';
 import Dashboard from '@/pages/Dashboard';
+import Career from '@/pages/Career';
 import Profile from '@/pages/Profile';
 import ArtistProfile from '@/pages/ArtistProfile';
 import ProfessionalProfile from '@/pages/ProfessionalProfile';
@@ -103,6 +104,8 @@ export const AppRouter = () => {
       <Route path="/castings/:id" element={<AuthGuard><SubscriptionGuard><CastingDetail /></SubscriptionGuard></AuthGuard>} />
       <Route path="/castings/:id/postuler" element={<AuthGuard><SubscriptionGuard><CastingApplication /></SubscriptionGuard></AuthGuard>} />
       <Route path="/casting-dashboard" element={<AuthGuard><SubscriptionGuard><CastingDashboardPage /></SubscriptionGuard></AuthGuard>} />
+      {/* Suivi de carrière : outil personnel, ouvert à tous les chanteurs inscrits */}
+      <Route path="/carriere" element={<AuthGuard><SubscriptionGuard allowArtists><Career /></SubscriptionGuard></AuthGuard>} />
       <Route path="/mes-candidatures" element={<AuthGuard><SubscriptionGuard><MyApplications /></SubscriptionGuard></AuthGuard>} />
       <Route path="/candidatures-reçues" element={<AuthGuard><SubscriptionGuard><ReceivedApplications /></SubscriptionGuard></AuthGuard>} />
       <Route path="/professional/castings/:castingId/applications" element={<AuthGuard><SubscriptionGuard><ProfessionalApplications /></SubscriptionGuard></AuthGuard>} />

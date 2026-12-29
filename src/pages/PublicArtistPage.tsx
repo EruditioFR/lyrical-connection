@@ -11,6 +11,8 @@ import { Dialog, DialogContent } from '@/components/ui/dialog';
 import { Eyebrow } from '@/components/editorial/Editorial';
 import AirPlayer from '@/components/profile/AirPlayer';
 import { RepertoireManager } from '@/components/profile/RepertoireManager';
+import { PublicEngagements } from '@/components/career/PublicEngagements';
+import { usePublicEngagements } from '@/hooks/useCareer';
 import { ComposeMessage } from '@/components/messaging/ComposeMessage';
 import NotFound from '@/pages/NotFound';
 
@@ -46,6 +48,7 @@ const PublicArtistPage = () => {
   const gallery = (photos ?? []).filter(p => p.id !== portrait?.id).slice(0, 9);
   const { airs = [] } = useArtistAirs(profile?.id ?? '');
   const hasRecordings = airs.length > 0;
+  const { data: engagements = [] } = usePublicEngagements(profile?.id);
 
   useEffect(() => {
     if (!profile) return;
@@ -73,6 +76,7 @@ const PublicArtistPage = () => {
           <nav aria-label="Sections" className="hidden sm:flex gap-6 text-sm text-muted-foreground">
             {hasRecordings && <a href="#ecouter" className="hover:text-foreground">Écouter</a>}
             {profile.bio && <a href="#biographie" className="hover:text-foreground">Biographie</a>}
+            {engagements.length > 0 && <a href="#agenda" className="hover:text-foreground">Agenda</a>}
             <a href="#repertoire" className="hover:text-foreground">Répertoire</a>
             {gallery.length > 0 && <a href="#photos" className="hover:text-foreground">Photos</a>}
             <a href="#contact" className="hover:text-foreground">Contact</a>
@@ -116,6 +120,14 @@ const PublicArtistPage = () => {
                 <h2 className="text-3xl font-serif">Biographie</h2>
               </div>
               <div className="max-w-2xl text-lg leading-relaxed whitespace-pre-line">{profile.bio}</div>
+            </div>
+          </section>
+        )}
+
+        {engagements.length > 0 && (
+          <section id="agenda" className="border-t border-border">
+            <div className="container mx-auto px-4 md:px-6 py-16">
+              <PublicEngagements artistProfileId={profile.id} />
             </div>
           </section>
         )}
