@@ -22,6 +22,15 @@ CREATE TABLE public.artist_unavailabilities (id uuid primary key default gen_ran
 ALTER TABLE public.artist_unavailabilities ENABLE ROW LEVEL SECURITY;
 CREATE POLICY usel ON public.artist_unavailabilities FOR SELECT USING (auth.uid() IS NOT NULL);
 CREATE POLICY uall ON public.artist_unavailabilities FOR ALL USING (EXISTS (SELECT 1 FROM artist_profiles WHERE artist_profiles.id = artist_unavailabilities.artist_profile_id AND artist_profiles.user_id = auth.uid())) WITH CHECK (EXISTS (SELECT 1 FROM artist_profiles WHERE artist_profiles.id = artist_unavailabilities.artist_profile_id AND artist_profiles.user_id = auth.uid()));
+-- Notifications et stockage (forme simplifiée des tables Supabase)
+CREATE TABLE public.notifications (id uuid primary key default gen_random_uuid(), user_id uuid not null, type text not null, title text not null, content text, data jsonb, is_read boolean default false, created_at timestamptz not null default now());
+CREATE SCHEMA storage;
+CREATE TABLE storage.buckets (id text primary key, name text, public boolean, file_size_limit bigint, allowed_mime_types text[]);
+CREATE TABLE storage.objects (id uuid primary key default gen_random_uuid(), bucket_id text, name text, owner uuid);
+CREATE FUNCTION storage.foldername(name text) RETURNS text[] LANGUAGE sql IMMUTABLE AS $$ SELECT (string_to_array(name, '/'))[1:array_length(string_to_array(name, '/'), 1) - 1] $$;
+ALTER TABLE storage.objects ENABLE ROW LEVEL SECURITY;
+GRANT USAGE ON SCHEMA storage TO anon, authenticated;
+GRANT SELECT, INSERT, UPDATE, DELETE ON storage.objects TO anon, authenticated;
 ALTER TABLE public.artist_profiles ENABLE ROW LEVEL SECURITY;
 CREATE POLICY sel ON public.artist_profiles FOR SELECT USING (true);
 CREATE POLICY upd ON public.artist_profiles FOR UPDATE USING (user_id = auth.uid());

@@ -14,6 +14,7 @@ import OperaDatabaseManager from '@/components/admin/OperaDatabaseManager';
 import NoticeManager from '@/components/admin/NoticeManager';
 import { QuickResendInvitation } from '@/components/admin/QuickResendInvitation';
 import PromoCodeManager from '@/components/admin/PromoCodeManager';
+import { PostModeration } from '@/components/admin/PostModeration';
 import { useUserRoles } from '@/hooks/useUserRoles';
 import { useAuth } from '@/hooks/useAuth';
 import { Navigate, useSearchParams, useNavigate } from 'react-router-dom';
@@ -88,6 +89,8 @@ const Admin = () => {
         return <OperaDatabaseManager />;
       case 'notices':
         return <NoticeManager />;
+      case 'moderation':
+        return <PostModeration />;
       default:
         return <FreeAccountsPanel accountType="artist" />;
     }

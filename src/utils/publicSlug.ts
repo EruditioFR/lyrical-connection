@@ -6,7 +6,7 @@ export const SLUG_PATTERN = /^[a-z0-9](?:[a-z0-9-]{1,38}[a-z0-9])$/;
 
 // Doit rester identique à public.is_reserved_slug (test : src/utils/publicSlug.test.ts)
 export const RESERVED_SLUGS = [
-  'about', 'admin', 'admin-profile', 'api', 'app', 'artistes', 'artiste', 'artists', 'auth', 'billing', 'blog',
+  'about', 'actualites', 'admin', 'admin-profile', 'api', 'app', 'artistes', 'artiste', 'artists', 'auth', 'billing', 'blog',
   'candidatures', 'candidatures-recues', 'carriere', 'casting-dashboard', 'castings', 'cgu', 'change-password',
   'comparer', 'concours', 'contact', 'cookies', 'dashboard', 'evenements', 'events', 'facturation', 'faq',
   'features', 'fonctionnalites', 'help', 'installer', 'invitation', 'liste', 'login', 'logout',

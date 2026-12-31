@@ -12,7 +12,8 @@ import {
   Database,
   Mail,
   BookOpen,
-  Ticket
+  Ticket,
+  Flag
 } from 'lucide-react';
 import {
   Sidebar,
@@ -53,6 +54,7 @@ const menuGroups = [
     items: [
       { id: "notifications", title: "Notifications", icon: Bell },
       { id: "invitations", title: "Invitations", icon: Mail },
+      { id: "moderation", title: "Signalements", icon: Flag },
     ]
   },
   {

@@ -304,6 +304,13 @@ const Navbar = () => {
                       Castings
                     </Link>
                     <Link
+                      to="/actualites"
+                      className="block px-3 py-2 text-muted-foreground hover:bg-accent rounded-md"
+                      onClick={() => setIsMobileMenuOpen(false)}
+                    >
+                      Actualités
+                    </Link>
+                    <Link
                       to="/carriere"
                       className="block px-3 py-2 text-muted-foreground hover:bg-accent rounded-md"
                       onClick={() => setIsMobileMenuOpen(false)}

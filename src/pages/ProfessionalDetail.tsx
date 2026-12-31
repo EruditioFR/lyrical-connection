@@ -11,6 +11,7 @@ import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Separator } from '@/components/ui/separator';
+import { AuthorPosts } from '@/components/feed/AuthorPosts';
 import { Building, MapPin, Globe, Phone, Mail, ExternalLink, Loader2, Users, Award, CheckCircle } from 'lucide-react';
 
 const ProfessionalDetail = () => {
@@ -253,6 +254,7 @@ const ProfessionalDetail = () => {
                     </CardContent>
                   </Card>
                 )}
+                <AuthorPosts professionalProfileId={professional.id} />
               </div>
 
               {/* Colonne latérale */}

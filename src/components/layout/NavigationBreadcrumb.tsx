@@ -65,6 +65,7 @@ const NavigationBreadcrumb: React.FC<NavigationBreadcrumbProps> = ({ customTitle
       // Segments des routes réellement déclarées (AppRouter)
       'mes-candidatures': 'Mes candidatures',
       'carriere': 'Ma carrière',
+      'actualites': 'Actualités',
       'candidatures-reçues': 'Candidatures reçues',
       'mentions-legales': 'Mentions légales',
       'politique-confidentialite': 'Politique de confidentialité',
@@ -119,6 +120,8 @@ const NavigationBreadcrumb: React.FC<NavigationBreadcrumbProps> = ({ customTitle
           label = 'Événement';
         } else if (parentSegment === 'castings') {
           label = 'Casting';
+        } else if (parentSegment === 'actualites') {
+          label = 'Publication';
         }
         
         crumbs.push({
