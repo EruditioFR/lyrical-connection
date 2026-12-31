@@ -1,7 +1,7 @@
 // « Ma carrière » : frise des engagements, journal des auditions et bilan annuel d'un chanteur.
 import React, { useMemo, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
-import { Pencil, Plus, Trash2 } from 'lucide-react';
+import { Megaphone, Pencil, Plus, Trash2 } from 'lucide-react';
 import Layout from '@/components/layout/Layout';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
@@ -66,6 +66,13 @@ const EngagementsSection = ({ artistProfileId }: { artistProfileId: string }) =>
   const open = (e: Engagement | null) => { setEditing(e); setFormOpen(true); };
   const actions = (e: Engagement) => (
     <>
+      {e.status === 'confirmed' && e.is_public && (
+        <Button variant="ghost" size="sm" asChild>
+          <Link to={`/actualites?annoncer=${e.id}`} aria-label={`Annoncer ${e.title} dans le fil d'actualité`}>
+            <Megaphone className="h-4 w-4 sm:mr-1.5" aria-hidden="true" /><span className="hidden sm:inline">Annoncer</span>
+          </Link>
+        </Button>
+      )}
       <Button variant="ghost" size="sm" aria-label={`Modifier ${e.title}`} onClick={() => open(e)}><Pencil className="h-4 w-4" /></Button>
       <Button variant="ghost" size="sm" aria-label={`Supprimer ${e.title}`} onClick={() => setDeleting(e)}><Trash2 className="h-4 w-4" /></Button>
     </>
@@ -84,7 +91,7 @@ const EngagementsSection = ({ artistProfileId }: { artistProfileId: string }) =>
       </div>
 
       {isLoading ? <PanelSkeleton /> : engagements.length === 0 ? (
-        <PanelEmpty>Aucun engagement pour l'instant. Commencez par le prochain, ou par la production dont vous êtes le plus fier.</PanelEmpty>
+        <PanelEmpty>Aucun engagement pour l'instant. Commencez par le prochain, ou par la production qui vous tient le plus à cœur.</PanelEmpty>
       ) : (
         <>
           <section>

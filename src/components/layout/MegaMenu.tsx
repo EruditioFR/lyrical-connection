@@ -17,7 +17,7 @@ import {
   Star,
   Zap,
   Building,
-  Mail, CalendarDays } from 'lucide-react';
+  Mail, CalendarDays, Newspaper } from 'lucide-react';
 
 interface MenuItem {
   label: string;
@@ -82,6 +82,12 @@ export const MegaMenu = ({ isOpen, onClose, menuType, onMouseEnter, onMouseLeave
     {
       title: "Mon compte",
       items: [
+        {
+          label: "Actualités",
+          href: "/actualites",
+          icon: Newspaper,
+          description: "Le fil de la communauté"
+        },
         {
           label: "Messages",
           href: "/messages",
@@ -172,6 +178,12 @@ export const MegaMenu = ({ isOpen, onClose, menuType, onMouseEnter, onMouseLeave
     {
       title: "Mon compte",
       items: [
+        {
+          label: "Actualités",
+          href: "/actualites",
+          icon: Newspaper,
+          description: "Le fil de la communauté"
+        },
         {
           label: "Messages",
           href: "/messages",

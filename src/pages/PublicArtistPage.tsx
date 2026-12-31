@@ -13,6 +13,8 @@ import AirPlayer from '@/components/profile/AirPlayer';
 import { RepertoireManager } from '@/components/profile/RepertoireManager';
 import { PublicEngagements } from '@/components/career/PublicEngagements';
 import { usePublicEngagements } from '@/hooks/useCareer';
+import { AuthorPosts } from '@/components/feed/AuthorPosts';
+import { useAuthorPosts } from '@/hooks/useFeed';
 import { ComposeMessage } from '@/components/messaging/ComposeMessage';
 import NotFound from '@/pages/NotFound';
 
@@ -49,6 +51,7 @@ const PublicArtistPage = () => {
   const { airs = [] } = useArtistAirs(profile?.id ?? '');
   const hasRecordings = airs.length > 0;
   const { data: engagements = [] } = usePublicEngagements(profile?.id);
+  const { data: posts = [] } = useAuthorPosts({ artistProfileId: profile?.id }, 3);
 
   useEffect(() => {
     if (!profile) return;
@@ -77,6 +80,7 @@ const PublicArtistPage = () => {
             {hasRecordings && <a href="#ecouter" className="hover:text-foreground">Écouter</a>}
             {profile.bio && <a href="#biographie" className="hover:text-foreground">Biographie</a>}
             {engagements.length > 0 && <a href="#agenda" className="hover:text-foreground">Agenda</a>}
+            {posts.length > 0 && <a href="#actualites" className="hover:text-foreground">Actualités</a>}
             <a href="#repertoire" className="hover:text-foreground">Répertoire</a>
             {gallery.length > 0 && <a href="#photos" className="hover:text-foreground">Photos</a>}
             <a href="#contact" className="hover:text-foreground">Contact</a>
@@ -128,6 +132,14 @@ const PublicArtistPage = () => {
           <section id="agenda" className="border-t border-border">
             <div className="container mx-auto px-4 md:px-6 py-16">
               <PublicEngagements artistProfileId={profile.id} />
+            </div>
+          </section>
+        )}
+
+        {posts.length > 0 && (
+          <section id="actualites" className="border-t border-border">
+            <div className="container mx-auto px-4 md:px-6 py-16 max-w-4xl">
+              <AuthorPosts artistProfileId={profile.id} variant="page" />
             </div>
           </section>
         )}

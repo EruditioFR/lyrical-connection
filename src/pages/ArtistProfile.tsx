@@ -41,6 +41,7 @@ import JuryEvaluationPanel from '@/components/jury/JuryEvaluationPanel';
 import ProfessionalArtistTools from '@/components/professional/ProfessionalArtistTools';
 import AvailabilityTab from '@/components/profile/AvailabilityTab';
 import { PublicEngagements } from '@/components/career/PublicEngagements';
+import { AuthorPosts } from '@/components/feed/AuthorPosts';
 import { useArtistFollow } from '@/hooks/useArtistFollow';
 import { ARTIST_PROFILE_COLUMNS } from '@/lib/profileColumns';
 
@@ -409,6 +410,11 @@ const ArtistProfile = () => {
           {/* Agenda et parcours publics (masqués s'il n'y a aucun engagement public) */}
           <div className="mb-8">
             <PublicEngagements artistProfileId={profile.id} variant="profile" />
+          </div>
+
+          {/* Dernières publications (masquées s'il n'y en a aucune) */}
+          <div className="mb-8">
+            <AuthorPosts artistProfileId={profile.id} />
           </div>
 
           {/* Médias de l'artiste */}

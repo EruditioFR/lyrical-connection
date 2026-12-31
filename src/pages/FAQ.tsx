@@ -208,8 +208,10 @@ const FAQ = () => {
                 <AccordionItem value="privacy-3">
                   <AccordionTrigger>Comment signaler un comportement inapproprié ?</AccordionTrigger>
                   <AccordionContent>
-                    Écrivez à notre équipe de modération à abuse@lyrisphere.com en indiquant le profil
-                    ou le message concerné. Chaque signalement est examiné.
+                    Pour une publication du fil d'actualité, ouvrez son menu « … » puis choisissez « Signaler » :
+                    après trois signalements, elle est masquée en attendant l'examen. Pour un profil ou un message,
+                    écrivez à notre équipe de modération à abuse@lyrisphere.com en indiquant ce qui est concerné.
+                    Chaque signalement est examiné.
                   </AccordionContent>
                 </AccordionItem>
               </Accordion>
