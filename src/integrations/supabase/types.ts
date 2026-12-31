@@ -2182,6 +2182,149 @@ export type Database = {
         }
         Relationships: []
       }
+      post_applause: {
+        Row: {
+          created_at: string
+          post_id: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          post_id: string
+          user_id?: string
+        }
+        Update: {
+          created_at?: string
+          post_id?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "post_applause_post_id_fkey"
+            columns: ["post_id"]
+            isOneToOne: false
+            referencedRelation: "posts"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      post_reports: {
+        Row: {
+          created_at: string
+          details: string | null
+          handled_at: string | null
+          handled_by: string | null
+          id: string
+          post_id: string
+          reason: string
+          reporter_id: string
+          status: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          details?: string | null
+          handled_at?: string | null
+          handled_by?: string | null
+          id?: string
+          post_id: string
+          reason: string
+          reporter_id?: string
+          status?: string
+        }
+        Update: {
+          created_at?: string
+          details?: string | null
+          handled_at?: string | null
+          handled_by?: string | null
+          id?: string
+          post_id?: string
+          reason?: string
+          reporter_id?: string
+          status?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "post_reports_post_id_fkey"
+            columns: ["post_id"]
+            isOneToOne: false
+            referencedRelation: "posts"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      posts: {
+        Row: {
+          artist_profile_id: string | null
+          author_user_id: string
+          body: string
+          created_at: string
+          engagement_id: string | null
+          hidden_at: string | null
+          hidden_reason: string | null
+          id: string
+          image_path: string | null
+          link_url: string | null
+          professional_profile_id: string | null
+          updated_at: string
+          visibility: string
+        }
+        ComputedFields: never
+        Insert: {
+          artist_profile_id?: string | null
+          author_user_id?: string
+          body: string
+          created_at?: string
+          engagement_id?: string | null
+          hidden_at?: string | null
+          hidden_reason?: string | null
+          id?: string
+          image_path?: string | null
+          link_url?: string | null
+          professional_profile_id?: string | null
+          updated_at?: string
+          visibility?: string
+        }
+        Update: {
+          artist_profile_id?: string | null
+          author_user_id?: string
+          body?: string
+          created_at?: string
+          engagement_id?: string | null
+          hidden_at?: string | null
+          hidden_reason?: string | null
+          id?: string
+          image_path?: string | null
+          link_url?: string | null
+          professional_profile_id?: string | null
+          updated_at?: string
+          visibility?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "posts_artist_profile_id_fkey"
+            columns: ["artist_profile_id"]
+            isOneToOne: false
+            referencedRelation: "artist_profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "posts_engagement_id_fkey"
+            columns: ["engagement_id"]
+            isOneToOne: false
+            referencedRelation: "artist_engagements"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "posts_professional_profile_id_fkey"
+            columns: ["professional_profile_id"]
+            isOneToOne: false
+            referencedRelation: "professional_profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       premium_visibility_subscriptions: {
         Row: {
           created_at: string
